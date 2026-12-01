@@ -2486,6 +2486,13 @@ document.querySelector('#v-list thead').addEventListener('click', e => {
   try { localStorage.setItem('dk_sort_list', JSON.stringify(S.sort)); } catch (e) { }
   renderList();
 });
+/** 目前排序的文字說明（顯示在筆數旁，手機看不到欄名也知道怎麼排） */
+function sortText() {
+  const k = S.sort.k, d = S.sort.d;
+  if (k === '日期') return k + (d < 0 ? '（新→舊）' : '（舊→新）');
+  if (/期限/.test(k)) return k + (d < 0 ? '（遠→近）' : '（近→遠）');
+  return k + (d < 0 ? '（遞減）' : '');
+}
 function renderList() {
   const list = filtered();
   document.querySelectorAll('#v-list th[data-k]').forEach(th => {
@@ -2494,7 +2501,7 @@ function renderList() {
     th.innerHTML = th.dataset.k + (on ? '<span class="ar">' + (S.sort.d < 0 ? '▼' : '▲') + '</span>' : '');
     th.title = '點選排序' + (on ? '（目前' + (S.sort.d < 0 ? '遞減' : '遞增') + '，再點反向）' : '');
   });
-  $('listCnt').textContent = '共 ' + list.length + ' 筆';
+  $('listCnt').textContent = '共 ' + list.length + ' 筆｜依' + sortText() + '排序';
   $('listBody').innerHTML = list.map(c => '<tr data-id="' + c.案件編號 + '"' + (c.狀態 === '已取消' || c.狀態 === '已作廢' ? ' class="cx"' : '') + '>' +
     '<td>' + dateText(c) + '</td><td>' + esc(c.項目) + '</td><td>' + esc(c.單位) + '</td><td>' + esc(c.工程名稱) + '</td>' +
     '<td>' + esc([c.委員1, c.委員2].filter(x => x).join('、')) + '</td><td>' + esc(c.領隊) + '</td>' +
@@ -4343,7 +4350,7 @@ boot();
   // 「更多」面板
   document.body.insertAdjacentHTML('beforeend',
     '<dialog id="mobMore" class="msheet" closedby="any" aria-labelledby="mobMoreT"><div class="mh"></div><div class="mb"><h3 id="mobMoreT">更多功能</h3><div class="mgrid" id="mobMoreGrid"></div><div class="mme" id="mobMe"></div></div></dialog>' +
-    '<dialog id="mobFilter" class="msheet" closedby="any" aria-labelledby="mobFilterT"><div class="mh"></div><div class="mb"><h3 id="mobFilterT">篩選</h3><div class="mf" id="mobFilterBox"></div>' +
+    '<dialog id="mobFilter" class="msheet" closedby="any" aria-labelledby="mobFilterT"><div class="mh"></div><div class="mb"><h3 id="mobFilterT">篩選與排序</h3><div class="mf"><label for="mobSort">排序</label><select id="mobSort"></select></div><div class="mf" id="mobFilterBox"></div>' +
     '<div class="mbtns"><button type="button" class="b" id="mobFClr">清除</button><button type="button" class="b p" id="mobFOk">套用</button></div>' +
     '<div class="mbtns" id="mobFDl"></div></div></dialog>');
   function openMore() {
@@ -4385,7 +4392,21 @@ boot();
     homes.dl = homes.dl || document.createComment('dl');
     if (!homes.dl.parentNode) $('btnCsv').before(homes.dl);
     $('mobFDl').append($('btnCsv'), $('btnXlsx'));
+    fillSort();
     $('mobFilter').showModal();
+  };
+  /* 手機看不到欄名，排序改在面板選；與電腦版共用同一個排序設定 */
+  const SORTS = [['日期', -1, '日期（新→舊）'], ['日期', 1, '日期（舊→新）'], ['紀錄表期限', 1, '紀錄表期限（近→遠）'], ['報部改善期限', 1, '報部改善期限（近→遠）'], ['單位', 1, '單位'], ['項目', 1, '項目'], ['狀態', 1, '狀態']];
+  function fillSort() {
+    const cur = S.sort.k + '|' + S.sort.d, opts = SORTS.slice();
+    if (!opts.some(o => o[0] + '|' + o[1] === cur)) opts.push([S.sort.k, S.sort.d, sortText()]);
+    $('mobSort').innerHTML = opts.map(o => '<option value="' + esc(o[0] + '|' + o[1]) + '">' + esc(o[2]) + '</option>').join('');
+    $('mobSort').value = cur;
+  }
+  $('mobSort').onchange = () => {
+    const [k, d] = $('mobSort').value.split('|'); S.sort = { k: k, d: +d };
+    try { localStorage.setItem('dk_sort_list', JSON.stringify(S.sort)); } catch (e) { }
+    renderList();
   };
   $('mobFilter').addEventListener('close', () => {
     SEL.forEach(([id]) => { if (homes[id] && homes[id].parentNode) homes[id].replaceWith($(id)); });
