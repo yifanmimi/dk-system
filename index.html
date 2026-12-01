@@ -3941,7 +3941,7 @@ function bRowHtml() {
   const opt = id => $(id).innerHTML;   // 項目、單位選單沿用單筆新增的選項
   return '<td class="n"></td>' + BCOLS.map(k => '<td>' + (k === '項目' ? '<select data-k="項目">' + opt('c項目') + '</select>'
     : k === '單位' ? '<select data-k="單位">' + opt('c單位') + '</select>'
-    : '<input data-k="' + k + '" autocomplete="off"' + (k === '日期' ? ' placeholder="115/12/09"' : '') + (k === '工程名稱' ? ' list="dlTenderB"' : BLIST[k] ? ' list="' + BLIST[k] + '"' : '') + '>') + '</td>').join('') +
+    : '<input data-k="' + k + '" autocomplete="off"' + (k === '日期' ? ' placeholder="民國年/月/日"' : '') + (k === '工程名稱' ? ' list="dlTenderB"' : BLIST[k] ? ' list="' + BLIST[k] + '"' : '') + '>') + '</td>').join('') +
     '<td class="st"></td><td class="ops"><button type="button" class="b" data-op="dup" title="在下一列帶入同一天、同單位與委員">複製</button> <button type="button" class="b" data-op="del" title="刪除這一列" aria-label="刪除這一列">✕</button></td>';
 }
 function bRows() { return [...$('batchBody').rows]; }
