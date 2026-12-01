@@ -293,6 +293,23 @@ button:disabled{opacity:.5;cursor:default}
 /* 對話框 */
 .mask{position:fixed;inset:0;background:rgba(20,30,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:50}
 .dlg{background:#fff;border-radius:10px;width:760px;max-width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+/* 批次新增（表格輸入） */
+#batchDlg{border:0;padding:0;width:min(1280px,96vw);max-height:92vh;overflow:auto}
+#batchDlg:modal{overscroll-behavior:contain}
+#batchDlg::backdrop{background:rgba(20,30,40,.45);overflow:hidden;overscroll-behavior:contain}
+#batchDlg header h1{margin:0;font-size:16px}
+.bgrid{width:100%;border-collapse:collapse;font-size:13px}
+.bgrid th{position:sticky;top:0;background:#f3f6fa;z-index:1;font-weight:600;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bgrid td{padding:2px;border-bottom:1px solid #eef1f5;vertical-align:top}
+.bgrid td.n{color:var(--mute);text-align:right;padding:8px 6px 0 2px;width:2em}
+.bgrid input,.bgrid select{width:100%;box-sizing:border-box;padding:5px 6px;font:inherit;font-size:13px;border:1px solid #d6dce4;border-radius:4px;background:#fff}
+.bgrid input:focus,.bgrid select:focus{outline:2px solid var(--pri);outline-offset:-1px}
+.bgrid .bad{border-color:#d93025;background:#fdecea}
+.bgrid tr.saved input,.bgrid tr.saved select{background:#f4f8f4;color:#3b6e3b}
+.bgrid td.st{font-size:12px;min-width:9em;max-width:16em;padding:6px 4px}
+.bgrid td.st .ok{color:#1e7e34;font-weight:600}.bgrid td.st .er{color:#c5221f}.bgrid td.st .wa{color:#9a6700}
+.bgrid td.ops{white-space:nowrap}
+.bgrid td.ops button{padding:3px 6px;font-size:12px}
 .dlg header{position:static;display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
 .dlg header h3{margin:0;font-size:16px}
 .dlg .bd{padding:16px 18px}
@@ -420,6 +437,7 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
   .bar .me,.bar .me + button.b:not(#btnNew){display:none}
   #btnNew{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;padding:0;font-size:0;z-index:31;box-shadow:0 4px 12px rgba(31,95,168,.45)}
   #btnNew::after{content:"＋";font-size:30px;line-height:56px}
+  #btnBatch{display:none}
   nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom);gap:0}
   nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px 6px;border-bottom:0;border-top:2px solid transparent;font-size:11px;min-width:0}
   nav button.on{border-top-color:var(--pri);border-bottom:0}
@@ -489,6 +507,7 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
     <span class="sp"></span>
     <span class="me" id="me"></span>
     <button class="b p" id="btnNew">＋ 新增行程</button>
+    <button class="b" id="btnBatch" title="像試算表一樣一次輸入多筆行程，也可從 Excel／Google 試算表整段貼上">批次新增</button>
   </div>
   <nav id="nav">
     <button data-v="list" class="on" data-p="行程檢視">清單</button>
@@ -1789,6 +1808,24 @@ if(!window.REC_EMBED) recStart();
   </div>
 </div>
 
+<dialog id="batchDlg" class="dlg" closedby="none" aria-labelledby="batchT">
+  <header><h1 id="batchT">批次新增行程</h1><span class="sp"></span><span class="cnt" id="batchCnt"></span></header>
+  <div class="bd">
+    <p class="cnt" style="margin:0 0 8px">欄位順序與「115督導查核排程」相同，可從 Excel／Google 試算表選取多列後，點表格第一格貼上（Ctrl+V）。日期可打民國年（115/12/09）；工程名稱會依該列的單位列出標案清單，標案編號、金額等資料儲存時自動帶入。按「複製」會在下一列帶入同一天、同單位與委員，只要改工程名稱。</p>
+    <div style="overflow:auto;max-height:58vh"><table class="bgrid" id="batchTbl">
+      <thead><tr><th></th><th style="width:8em">日期</th><th style="width:7em">項目</th><th style="width:9em">單位</th><th>工程名稱</th><th style="width:7em">工作人員</th><th style="width:6.5em">委員1</th><th style="width:6.5em">委員2</th><th style="width:9em">領隊</th><th>結果</th><th></th></tr></thead>
+      <tbody id="batchBody"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:8px;gap:8px"><button type="button" class="b" id="batchAdd">＋ 新增一列</button><label style="font-size:13px"><input type="checkbox" id="batchIncDone"> 工程名稱選單含已完工</label></div>
+    <datalist id="dlTenderB"></datalist>
+  </div>
+  <footer>
+    <button type="button" class="b p" id="batchSave">全部儲存</button>
+    <span class="cnt" id="batchMsg"></span>
+    <span class="sp"></span>
+    <button type="button" class="b" id="batchClose">關閉</button>
+  </footer>
+</dialog>
 <datalist id="dlTender"></datalist><datalist id="dlCom"></datalist><datalist id="dlLeader"></datalist><datalist id="dlStaff"></datalist>
 <div id="toast"></div>
 <div id="loading"><div class="spin"></div><span id="loadingMsg">載入中…</span></div>
@@ -1922,6 +1959,7 @@ function applyInit(d, stale) {
     $('optVoid').classList.toggle('hide', !has('行程作廢'));
     applyPerms();
     $('btnNew').classList.toggle('hide', !canEdit() || S.view === 'rec' || S.view === 'stat');
+    $('btnBatch').classList.toggle('hide', !canEdit() || S.view === 'rec' || S.view === 'stat');
     $('syncInfo').textContent = (stale ? '（顯示暫存資料，更新中…）' : '') + (d.calEnabled ? ('上次同步：' + (R(d.lastSync) || '—')) : '（日曆同步尚未啟用）');
     // 對話框開著時不重建下拉選單，避免清掉正在輸入的內容
     if ($('dlgMask').classList.contains('hide')) fillStatic();
@@ -2243,6 +2281,7 @@ function setView(v) {
   // 督導紀錄有自己的案件清單（不分年度），隱藏年度選單與新增鈕
   $('selYear').classList.toggle('hide', v === 'rec' || v === 'stat' || v === 'goal' || v === 'month' || v === 'sug');
   $('btnNew').classList.toggle('hide', v === 'rec' || v === 'stat' || v === 'goal' || v === 'month' || v === 'sug' || !(S.me && canEdit()));
+  $('btnBatch').classList.toggle('hide', $('btnNew').classList.contains('hide'));
   if (v === 'sug') SUG.open();
   if (v === 'stat' || v === 'goal' || v === 'month') setTimeout(loadStats, 0);
   if (v === 'rec' && !S._recStarted) { S._recStarted = true; REC.start(); }
@@ -3893,6 +3932,135 @@ function upsert(c) {
   if (String(+c.年度) !== S.year) { if (i >= 0) S.cases.splice(i, 1); return; }
   if (i >= 0) S.cases[i] = Object.assign({}, S.cases[i], c); else S.cases.push(c);
 }
+/* ===================== 批次新增（表格輸入） =====================
+ * 一列一筆行程，欄位順序與「115督導查核排程」相同（日期、項目、單位、工程名稱、工作人員、委員1、委員2、領隊），
+ * 可整段貼上；儲存時逐列呼叫 saveCase（與單筆新增相同的檢查與標案資料帶入），有疑慮的列標示出來讓使用者確認。 */
+const BCOLS = ['日期', '項目', '單位', '工程名稱', '工作人員', '委員1', '委員2', '領隊'];
+const BLIST = { 工作人員: 'dlStaff', 委員1: 'dlCom', 委員2: 'dlCom', 領隊: 'dlLeader' };
+function bRowHtml() {
+  const opt = id => $(id).innerHTML;   // 項目、單位選單沿用單筆新增的選項
+  return '<td class="n"></td>' + BCOLS.map(k => '<td>' + (k === '項目' ? '<select data-k="項目">' + opt('c項目') + '</select>'
+    : k === '單位' ? '<select data-k="單位">' + opt('c單位') + '</select>'
+    : '<input data-k="' + k + '" autocomplete="off"' + (k === '日期' ? ' placeholder="115/12/09"' : '') + (k === '工程名稱' ? ' list="dlTenderB"' : BLIST[k] ? ' list="' + BLIST[k] + '"' : '') + '>') + '</td>').join('') +
+    '<td class="st"></td><td class="ops"><button type="button" class="b" data-op="dup" title="在下一列帶入同一天、同單位與委員">複製</button> <button type="button" class="b" data-op="del" title="刪除這一列" aria-label="刪除這一列">✕</button></td>';
+}
+function bRows() { return [...$('batchBody').rows]; }
+function bAddRow(after, vals) {
+  const tr = document.createElement('tr'); tr.innerHTML = bRowHtml();
+  if (after) after.after(tr); else $('batchBody').appendChild(tr);
+  if (vals) bSet(tr, vals);
+  bRenum(); return tr;
+}
+function bRenum() { bRows().forEach((tr, i) => { tr.cells[0].textContent = i + 1; }); $('batchCnt').textContent = bRows().filter(bFilled).length + ' 筆'; }
+function bCell(tr, k) { return tr.querySelector('[data-k="' + k + '"]'); }
+function bVal(tr) { const o = {}; BCOLS.forEach(k => o[k] = bCell(tr, k).value.trim()); return o; }
+function bFilled(tr) { return BCOLS.some(k => bCell(tr, k).value.trim()); }
+/** 寫入一格：單位接受「台中管理處」等寫法；選單沒有的值標紅 */
+function bPut(el, v) {
+  v = String(v == null ? '' : v).trim();
+  if (el.tagName === 'SELECT') {
+    const opts = [...el.options].map(o => o.value);
+    let hit = opts.includes(v) ? v : opts.find(o => o && o === v.replace(/台/g, '臺'));
+    el.value = hit || ''; el.classList.toggle('bad', !!v && !hit); el.title = v && !hit ? '選單沒有「' + v + '」' : '';
+  } else if (el.dataset.k === '日期') {
+    const d = parseRoc(v); el.value = d ? R(d) : v; el.classList.toggle('bad', d === null);
+  } else el.value = v;
+}
+function bSet(tr, vals) { Object.keys(vals).forEach(k => { const el = bCell(tr, k); if (el) bPut(el, vals[k]); }); }
+function bOpen() {
+  if (!$('batchBody').rows.length || !bRows().some(tr => bFilled(tr) && !tr.classList.contains('saved'))) {
+    $('batchBody').innerHTML = ''; for (let i = 0; i < 5; i++) bAddRow();
+  }
+  $('batchMsg').textContent = '';
+  $('batchDlg').showModal();
+  bCell(bRows()[0], '日期').focus();
+}
+$('btnBatch').onclick = () => { if (!S.tenders) loadTenders(); bOpen(); };
+$('batchAdd').onclick = () => bCell(bAddRow(), '日期').focus();
+$('batchBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-op]'); if (!b) return;
+  const tr = b.closest('tr');
+  if (b.dataset.op === 'del') { if (tr.classList.contains('saved')) return; tr.remove(); if (!bRows().length) bAddRow(); bRenum(); }
+  else { const v = bVal(tr); v.工程名稱 = ''; const n = bAddRow(tr, v); bCell(n, '工程名稱').focus(); }
+});
+$('batchBody').addEventListener('input', e => { e.target.classList.remove('bad'); bRenum(); });
+$('batchBody').addEventListener('change', e => { if (e.target.dataset.k === '日期') bPut(e.target, e.target.value); });
+// 工程名稱選單：依該列單位列出標案（與單筆新增相同的篩選）
+$('batchBody').addEventListener('focusin', e => {
+  if (e.target.dataset.k !== '工程名稱') return;
+  const u = bCell(e.target.closest('tr'), '單位').value.replace(/管理處$/, ''), inc = $('batchIncDone').checked;
+  let list = S.tenders || [];
+  if (u) { const f = list.filter(t => t.機關.indexOf(u) >= 0); if (f.length) list = f; }
+  list = list.map(t => [t, tenderState(t)]).filter(x => inc || x[1].k !== 'done');
+  $('dlTenderB').innerHTML = list.slice(0, 1500).map(([t, st]) => '<option value="' + esc(t.名稱) + '">' + esc(t.編號 + '｜' + st.txt) + '</option>').join('');
+});
+// 貼上多格：從游標所在的格子開始往右、往下填，列數不夠自動增加
+$('batchBody').addEventListener('paste', e => {
+  const el = e.target.closest('[data-k]'); if (!el) return;
+  const txt = (e.clipboardData || window.clipboardData).getData('text');
+  if (!/[\t\n]/.test(txt.replace(/\r?\n$/, ''))) return;   // 單一格照一般貼上
+  e.preventDefault();
+  const lines = txt.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+  let tr = el.closest('tr'); const c0 = BCOLS.indexOf(el.dataset.k);
+  lines.forEach((cells, i) => {
+    if (i > 0) tr = tr.nextElementSibling || bAddRow();
+    while (tr.classList.contains('saved')) tr = tr.nextElementSibling || bAddRow();
+    cells.forEach((v, j) => { const k = BCOLS[c0 + j]; if (k) bPut(bCell(tr, k), v); });
+  });
+  bRenum(); $('batchMsg').textContent = '已貼上 ' + lines.length + ' 列，請檢查紅框欄位';
+});
+async function bSaveRow(tr, force) {
+  const v = bVal(tr), st = tr.querySelector('.st');
+  const o = Object.assign({}, v, { 日期: parseRoc(v.日期) || '' });
+  st.innerHTML = '儲存中…';
+  try {
+    const r = await api('saveCase', { case: o, force: !!force });
+    if (r.needConfirm) {
+      st.innerHTML = '<span class="wa">' + r.warnings.map(esc).join('<br>') + '</span><br><button type="button" class="b" data-force="1">仍要儲存</button>';
+      st.querySelector('[data-force]').onclick = async () => { await bSaveRow(tr, true); bAfterSave(); };
+      return 'warn';
+    }
+    upsert(r.case);
+    tr.classList.add('saved'); tr.querySelectorAll('input,select,button[data-op="del"]').forEach(x => x.disabled = true);
+    st.innerHTML = '<span class="ok">✓ ' + esc(r.case.案件編號) + '</span>' + (r.case.標案編號 ? '<br>' + esc(r.case.標案編號) : '<br><span class="wa">未對到標案清單</span>');
+    return 'ok';
+  } catch (e) { st.innerHTML = '<span class="er">' + esc(errMsg(e)) + '</span>'; return 'err'; }
+}
+function bAfterSave() { render(); dataChanged({}); bRenum(); }
+$('batchSave').onclick = async () => {
+  const rows = bRows().filter(tr => bFilled(tr) && !tr.classList.contains('saved'));
+  if (!rows.length) { $('batchMsg').textContent = '沒有要儲存的列'; return; }
+  // 先全部檢查必填、日期格式與表內重複，有問題就不送出
+  let bad = 0; const seen = {};
+  rows.forEach(tr => {
+    const v = bVal(tr), st = tr.querySelector('.st'), miss = [];
+    if (parseRoc(v.日期) == null || !v.日期) { miss.push('日期'); bCell(tr, '日期').classList.add('bad'); }
+    ['項目', '單位', '工程名稱'].forEach(k => { if (!v[k]) { miss.push(k); bCell(tr, k).classList.add('bad'); } });
+    const key = parseRoc(v.日期) + '|' + v.工程名稱;
+    if (!miss.length && seen[key]) miss.push('與第 ' + seen[key] + ' 列重複');
+    seen[key] = seen[key] || tr.cells[0].textContent;
+    st.innerHTML = miss.length ? '<span class="er">請填：' + esc(miss.join('、')) + '</span>' : '';
+    if (miss.length) bad++;
+  });
+  if (bad) { $('batchMsg').textContent = bad + ' 列需要修正，尚未儲存'; return; }
+  $('batchSave').disabled = true;
+  const cnt = { ok: 0, warn: 0, err: 0 };
+  for (let i = 0; i < rows.length; i++) {
+    $('batchMsg').textContent = '儲存中… ' + (i + 1) + '／' + rows.length;
+    cnt[await bSaveRow(rows[i], false)]++;
+  }
+  $('batchSave').disabled = false;
+  $('batchMsg').textContent = '已新增 ' + cnt.ok + ' 筆' + (cnt.warn ? '，' + cnt.warn + ' 筆需確認' : '') + (cnt.err ? '，' + cnt.err + ' 筆失敗' : '');
+  if (cnt.ok) { bAfterSave(); toast('批次新增 ' + cnt.ok + ' 筆'); }
+};
+// 關閉：有未儲存的內容先確認（Esc 也會走 cancel）
+function bDirty() { return bRows().some(tr => bFilled(tr) && !tr.classList.contains('saved')); }
+$('batchClose').onclick = () => $('batchDlg').requestClose ? $('batchDlg').requestClose() : ($('batchDlg').dispatchEvent(new Event('cancel', { cancelable: true })) && $('batchDlg').close());
+$('batchDlg').addEventListener('cancel', e => {
+  if (bDirty() && !confirm('還有未儲存的列，確定要關閉？（內容會保留，下次開啟可繼續）')) e.preventDefault();
+});
+$('batchDlg').addEventListener('close', () => { if (!bDirty()) $('batchBody').innerHTML = ''; });
+
 $('btnSave').onclick = () => save(false);
 $('btnForce').onclick = () => save(true);
 $('btnCancel').onclick = () => { $('cancelBox').classList.remove('hide'); $('cancelReason').value = ''; $('cancelReason').focus(); };
