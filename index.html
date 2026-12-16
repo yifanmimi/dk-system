@@ -298,6 +298,11 @@ button:disabled{opacity:.5;cursor:default}
 #batchDlg:modal{overscroll-behavior:contain}
 #batchDlg::backdrop{background:rgba(20,30,40,.45);overflow:hidden;overscroll-behavior:contain}
 #batchDlg header h1{margin:0;font-size:16px}
+#impPrev{border:0;padding:0;width:min(1000px,96vw);max-height:94vh;overflow:hidden;display:none;flex-direction:column}
+#impPrev[open]{display:flex}
+#impPrev::backdrop{background:rgba(20,30,40,.55)}
+#impPrev .bd{overflow:auto;overscroll-behavior:contain;background:#525659;text-align:center;flex:1;min-height:200px}
+#impPrev canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .bgrid{width:100%;border-collapse:collapse;font-size:13px}
 .bgrid th{position:sticky;top:0;background:#f3f6fa;z-index:1;font-weight:600;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
 .bgrid td{padding:2px;border-bottom:1px solid #eef1f5;vertical-align:top}
@@ -1279,6 +1284,7 @@ async function getPdfjs(){
   catch(e){ lib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL; }
   return _pdfjs=lib;
 }
+window.dkPdfjs=getPdfjs;   // 給管理頁「改善檔案預覽」共用
 /** PDF 文字：依 y 分列，同一列字距過大（表格不同格）時拆成不同行 */
 async function pdfLines(file){
   const lib=await getPdfjs();
@@ -1808,6 +1814,12 @@ if(!window.REC_EMBED) recStart();
   </div>
 </div>
 
+<dialog id="impPrev" class="dlg" closedby="any" aria-labelledby="impPrevT">
+  <header><h3 id="impPrevT" style="overflow-wrap:anywhere">檔案預覽</h3><span class="sp"></span>
+    <button class="b" id="ipPrev" aria-label="上一頁">‹ 上一頁</button><span class="cnt" id="ipPage" style="margin:0 8px;white-space:nowrap"></span><button class="b" id="ipNext" aria-label="下一頁">下一頁 ›</button>
+    <button class="b" id="ipClose" style="margin-left:8px">關閉</button></header>
+  <div class="bd"><div class="cnt" id="ipMsg" style="color:#fff;padding:20px"></div><canvas id="ipCanvas" hidden></canvas></div>
+</dialog>
 <dialog id="batchDlg" class="dlg" closedby="none" aria-labelledby="batchT">
   <header><h1 id="batchT">批次新增行程</h1><span class="sp"></span><span class="cnt" id="batchCnt"></span></header>
   <div class="bd">
@@ -4208,7 +4220,7 @@ async function loadImpAdmin(d) {
   $('impInfo').textContent = (d.folder ? '' : '尚未設定來源資料夾。') + (i ? '上次掃描：' + R(i.time) + '（來源共 ' + i.total + ' 個檔案，本次自動匯入 ' + i.auto + '、待對應 ' + i.pending + '）' : '尚未掃描') + (d.auto ? '｜每日自動掃描：開啟' : '｜每日自動掃描：關閉');
   const opt = it => it.候選.map(c => '<option value="' + esc(c.id) + '">' + esc(c.id + '｜' + R(c.日期) + '｜' + c.項目 + '｜' + c.單位.replace(/管理處$/, '') + '｜' + c.工程名稱) + '</option>').join('');
   $('impPend').innerHTML = d.items.length ? '<table><thead><tr><th>來源檔案</th><th>對應案件</th><th style="width:130px"></th></tr></thead><tbody>' + d.items.map(it =>
-    '<tr data-src="' + esc(it.來源ID) + '"><td><div style="overflow-wrap:anywhere"><a href="https://drive.google.com/file/d/' + encodeURIComponent(it.來源ID) + '/view" target="_blank" rel="noopener" title="在新分頁開啟來源檔案">' + esc(it.檔名) + ' ↗</a></div><span class="cnt">' + esc((it.路徑 ? it.路徑 + '｜' : '') + (it.說明 || '')) + '</span></td>' +
+    '<tr data-src="' + esc(it.來源ID) + '"><td><div style="overflow-wrap:anywhere"><a href="https://drive.google.com/file/d/' + encodeURIComponent(it.來源ID) + '/view" target="_blank" rel="noopener" title="在新分頁開啟來源檔案">' + esc(it.檔名) + ' ↗</a> <button class="b lbtn impView" type="button">預覽</button></div><span class="cnt">' + esc((it.路徑 ? it.路徑 + '｜' : '') + (it.說明 || '')) + '</span></td>' +
     '<td><input type="search" class="impQ" placeholder="關鍵字搜尋：工程名稱、單位、日期、編號（空格分隔多個）" style="width:100%" autocomplete="off">' +
     '<select class="impSel" style="width:100%;margin-top:3px"><option value="">（請選擇）</option>' + opt(it) + '</select></td>' +
     '<td><button class="b p lbtn impGo">匯入</button> <button class="b lbtn impSkip">略過</button></td></tr>').join('') + '</tbody></table>' : '<div class="cnt" style="padding:8px">目前沒有待對應的檔案</div>';
@@ -4236,6 +4248,43 @@ $('impPend').addEventListener('input', e => {
     hit.map(c => '<option value="' + esc(c.案件編號) + '">' + esc(impLabel(c)) + '</option>').join('');
   if (hit.length === 1) sel.value = hit[0].案件編號;   // 只剩一筆就直接選好
 });
+/* 待對應檔案預覽：雲端硬碟太大無法預覽的 PDF，改由後台分段讀取（每段 2 MB），pdf.js 只抓要顯示那幾頁需要的部分，不必整份下載 */
+let IP = null;   // { doc, page, n, task }
+async function impPreview(it) {
+  const dlg = $('impPrev');
+  $('impPrevT').textContent = it.檔名; $('ipPage').textContent = ''; $('ipCanvas').hidden = true;
+  $('ipMsg').textContent = '讀取中…（大檔第一頁約需數秒）'; $('ipMsg').hidden = false;
+  if (IP && IP.task) { try { IP.task.destroy(); } catch (e) { } }
+  IP = { doc: null, page: 1, n: 0, task: null };
+  dlg.showModal();
+  if (!/\.pdf$/i.test(it.檔名)) { $('ipMsg').innerHTML = '只能預覽 PDF。<a style="color:#fff" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(it.來源ID) + '/view">在雲端硬碟開啟 ↗</a>'; return; }
+  try {
+    const lib = await window.dkPdfjs(), size = it.大小 || 0;
+    if (!size) throw new Error('缺少檔案大小，請重新整理後再試');
+    const get = async (b, e) => { const r = await api('impBytes', { srcId: it.來源ID, begin: b, end: e }); return Uint8Array.from(atob(r.b64), c => c.charCodeAt(0)); };
+    const tr = new lib.PDFDataRangeTransport(size, null);
+    tr.requestDataRange = (b, e) => { get(b, e).then(d => tr.onDataRange(b, d)).catch(err => { $('ipMsg').textContent = '讀取失敗：' + errMsg(err); $('ipMsg').hidden = false; }); };
+    const task = lib.getDocument({ range: tr, rangeChunkSize: 2097152, disableAutoFetch: true, disableStream: true });
+    IP.task = task;
+    IP.doc = await task.promise; IP.n = IP.doc.numPages;
+    await ipRender();
+  } catch (e) { $('ipMsg').textContent = '無法預覽：' + errMsg(e); }
+}
+async function ipRender() {
+  if (!IP || !IP.doc) return;
+  $('ipPage').textContent = IP.page + ' / ' + IP.n; $('ipPrev').disabled = IP.page <= 1; $('ipNext').disabled = IP.page >= IP.n;
+  $('ipMsg').textContent = '讀取第 ' + IP.page + ' 頁…'; $('ipMsg').hidden = false;
+  const pg = await IP.doc.getPage(IP.page), box = $('impPrev').querySelector('.bd');
+  const w = Math.min(box.clientWidth - 24, 960), vp0 = pg.getViewport({ scale: 1 }), dpr = window.devicePixelRatio || 1;
+  const vp = pg.getViewport({ scale: w / vp0.width * dpr }), cv = $('ipCanvas');
+  cv.width = vp.width; cv.height = vp.height; cv.style.width = (vp.width / dpr) + 'px';
+  await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  cv.hidden = false; $('ipMsg').hidden = true; box.scrollTop = 0;
+}
+$('ipPrev').onclick = () => { if (IP && IP.page > 1) { IP.page--; ipRender().catch(e => toast(errMsg(e), 4000)); } };
+$('ipNext').onclick = () => { if (IP && IP.page < IP.n) { IP.page++; ipRender().catch(e => toast(errMsg(e), 4000)); } };
+$('ipClose').onclick = () => $('impPrev').close();
+$('impPrev').addEventListener('close', () => { if (IP && IP.task) { try { IP.task.destroy(); } catch (e) { } } IP = null; });
 $('impSaveSet').onclick = async () => {
   const b = $('impSaveSet'); b.disabled = true;
   try { await loadImpAdmin(await api('impSetup', { folder: $('impSrc').value.trim(), auto: $('impAutoOn').checked })); toast('已儲存設定', 2500); } catch (e) { toast('儲存失敗：' + errMsg(e), 4000); }
@@ -4248,6 +4297,7 @@ $('impScanNow').onclick = async () => {
 };
 $('impPend').addEventListener('click', async e => {
   const tr = e.target.closest('tr[data-src]'); if (!tr) return;
+  if (e.target.closest('.impView')) { const it = IMP_ITEMS.find(x => x.來源ID === tr.dataset.src); if (it) impPreview(it); return; }
   const go = e.target.closest('.impGo'), skip = e.target.closest('.impSkip'); if (!go && !skip) return;
   // 沒選下拉、但搜尋框打的是完整案件編號（例如 115-0123）時直接採用
   const qv = tr.querySelector('.impQ').value.trim(), id = tr.querySelector('.impSel').value || (/^\d{3}-\d{4}$/.test(qv) ? qv : '');
