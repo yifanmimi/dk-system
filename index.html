@@ -786,7 +786,7 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
 #v-rec .badge.err{background:var(--err-bg);color:var(--err)}
 #v-rec .badge.ok{background:var(--ok-bg);color:var(--ok)}
 #v-rec .selected-case{padding:8px 12px;border-left:4px solid var(--accent);background:var(--accent-2);border-radius:6px;font-size:13px}
-#v-rec .drop{border:2px dashed #c9d0d8;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafbfc;cursor:pointer}
+#v-rec .drop{border:1px dashed #c9d0d8;border-radius:6px;padding:7px 12px;color:var(--muted);background:#fafbfc;cursor:pointer;font-size:13px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
 #v-rec .drop.over{border-color:var(--accent);background:var(--accent-2);color:var(--accent)}
 #v-rec .filebox{margin-top:10px;display:grid;gap:6px}
 #v-rec .fileitem{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;flex-wrap:wrap}
@@ -890,11 +890,11 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
   <div class="col left">
     <section class="card">
       <h2><span class="step">1</span>上傳督導／查核紀錄表</h2>
-      <div class="drop" id="drop">將紀錄表拖曳到這裡，或<b>點此選擇檔案</b><br><span class="muted">接受 .odt、.docx、.doc、.pdf（請上傳最終版紀錄表；.doc 與掃描 PDF 會以 Google 文件轉檔取文字）</span></div>
+      <div class="drop" id="drop" title="請上傳最終版紀錄表；.doc 與掃描 PDF 會以 Google 文件轉檔取文字">📎 <b>選擇紀錄表</b>或拖曳到這裡<span class="muted">.odt／.docx／.doc／.pdf</span></div>
       <input type="file" id="fileInput" accept=".odt,.docx,.doc,.pdf" hidden>
       <div class="filebox" id="fileBox"></div>
       <details class="raw" id="rawBox" style="display:none"><summary>檢視解析出的原文</summary><pre id="rawText"></pre></details>
-      <div class="sub" style="margin-top:14px">已儲存的紀錄表原檔</div>
+      <div class="sub" style="margin-top:10px">已儲存的紀錄表原檔</div>
       <div class="filebox" id="savedFiles"><span class="muted">請先到清單選擇案件</span></div>
     </section>
     <section class="card">
