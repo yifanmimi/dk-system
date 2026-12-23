@@ -303,6 +303,19 @@ button:disabled{opacity:.5;cursor:default}
 #impPrev::backdrop{background:rgba(20,30,40,.55)}
 #impPrev .bd{overflow:auto;overscroll-behavior:contain;background:#525659;text-align:center;flex:1;min-height:200px}
 #impPrev [hidden]{display:none}
+#impDlg{border:0;padding:0;width:min(760px,96vw);max-height:92vh;overflow:auto}
+#impDlg:modal,#docPrev:modal{overscroll-behavior:contain}
+#impDlg::backdrop,#docPrev::backdrop{background:rgba(20,30,40,.45);overflow:hidden;overscroll-behavior:contain}
+#docPrev{border:0;padding:0;width:min(1000px,96vw);height:94vh;max-height:94vh;overflow:hidden;display:none;flex-direction:column}
+#docPrev[open]{display:flex}
+#docPrev .bd{overflow:auto;overscroll-behavior:contain;background:#525659;flex:1;padding:16px}
+#docPrev .odt{background:#fff;color:#111;max-width:820px;margin:0 auto;padding:32px 40px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#docPrev .odt p,#docPrev .odt h4{margin:0 0 4px}
+#docPrev .odt table{border-collapse:collapse;width:100%;margin:6px 0}
+#docPrev .odt td{border:1px solid #888;padding:3px 6px;vertical-align:top}
+#docPrev .odt img{max-width:100%;height:auto}
+#docPrev .odt ul{margin:0;padding-left:1.6em}
+#docPrev .odt p:empty::after{content:"\00a0"}
 #impPrev canvas,#impPrev img{width:auto;margin:12px auto;display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .bgrid{width:100%;border-collapse:collapse;font-size:13px}
 .bgrid th{position:sticky;top:0;background:#f3f6fa;z-index:1;font-weight:600;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -517,9 +530,9 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
   </div>
   <nav id="nav">
     <button data-v="list" class="on" data-p="行程檢視">清單</button>
+    <button data-v="rec" data-p="督導紀錄編輯">督導查核紀錄</button>
     <button data-v="cal" data-p="行程檢視">月曆</button>
     <button data-v="due" data-p="行程檢視">期限提醒</button>
-    <button data-v="rec" data-p="督導紀錄編輯">督導查核紀錄</button>
     <button data-v="stat" data-p="統計">統計</button>
     <button data-v="goal" data-p="年度目標">年度目標</button>
     <button data-v="month" data-p="督導月統計表">督導月統計表</button>
@@ -772,23 +785,7 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
 #v-rec .badge.warn{background:var(--warn-bg);color:var(--warn)}
 #v-rec .badge.err{background:var(--err-bg);color:var(--err)}
 #v-rec .badge.ok{background:var(--ok-bg);color:var(--ok)}
-#v-rec .filters select{max-width:9em}
-#v-rec .filters input[type=search]{flex:1;min-width:140px}
-#v-rec .caselist{height:min(46vh,520px);overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px;background:#fff}
-#v-rec .caselist table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
-#v-rec .caselist th{position:sticky;top:0;background:#fafbfc;color:var(--muted);text-align:left;font-weight:600;padding:6px;white-space:nowrap;cursor:pointer;user-select:none;z-index:1}
-#v-rec .caselist th.sorted{color:var(--accent)}
-#v-rec .caselist th .ar{font-size:10px;margin-left:2px}
-#v-rec .caselist td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
-#v-rec .caselist td .nm{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
-#v-rec .caselist tr.pick{cursor:pointer}
-#v-rec .caselist tr.pick:hover{background:#f7fafd}
-#v-rec .caselist tr.sel{background:var(--accent-2)}
-#v-rec .caselist col.c-date{width:5.8em}
-#v-rec .caselist col.c-type{width:3.4em}
-#v-rec .caselist col.c-unit{width:4.6em}
-#v-rec .caselist col.c-res{width:6.6em}
-#v-rec .selected-case{margin-top:10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--accent-2);border-radius:6px;font-size:13px}
+#v-rec .selected-case{padding:8px 12px;border-left:4px solid var(--accent);background:var(--accent-2);border-radius:6px;font-size:13px}
 #v-rec .drop{border:2px dashed #c9d0d8;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafbfc;cursor:pointer}
 #v-rec .drop.over{border-color:var(--accent);background:var(--accent-2);color:var(--accent)}
 #v-rec .filebox{margin-top:10px;display:grid;gap:6px}
@@ -865,14 +862,12 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
 #v-rec .loading{padding:20px;text-align:center;color:var(--muted)}
 #v-rec .note{font-size:12.5px;color:var(--muted);margin-top:8px}
 #v-rec .empty-hint{padding:30px 10px;text-align:center;color:var(--muted)}
-#v-rec .clrw{position:relative;display:inline-flex;align-items:center}
-#v-rec .clrw>input{padding-right:28px;width:100%}
-#v-rec .clrx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:#8a94a0;font-size:16px;line-height:22px;padding:0;cursor:pointer;display:none}
-#v-rec .clrx:hover{background:#e9edf2;color:#333}
-#v-rec .clrw.has .clrx{display:block}
-#v-rec input[type=search]::-webkit-search-cancel-button{display:none}
 </style>
 <div class="rmain">
+<section class="card" id="curCaseCard">
+  <h2>目前案件<span class="sp"></span><span class="muted" id="loadedAt" style="font-weight:400;font-size:12px"></span><button type="button" id="rToList" style="font-weight:400">回清單換案件</button></h2>
+  <div id="selectedCase"><div class="loading">讀取案件中…</div></div>
+</section>
 <details class="card batch" id="batchBox">
   <summary><b>📦 批次匯入紀錄表</b><span class="muted">　一次選多份紀錄表，自動解析並對應案件；確認後存原檔，尚未登錄的案件可一併寫入成績與缺失</span></summary>
   <div class="row" style="margin:10px 0">
@@ -891,34 +886,19 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
 </details>
 
 <div class="cols">
-  <!-- 左：選擇案件、上傳紀錄表、工程基本資料比對 -->
+  <!-- 左：上傳紀錄表、工程基本資料比對（案件由清單選） -->
   <div class="col left">
     <section class="card">
-      <h2><span class="step">1</span>選擇案件<span class="sp"></span><span class="muted" id="loadedAt" style="font-weight:400;font-size:12px"></span></h2>
-      <div class="row filters">
-        <select id="rfYear" title="年度"></select>
-        <select id="rfMonth" title="月份"></select>
-        <select id="rfType" title="項目"></select>
-        <select id="rfState" title="登錄狀態">
-          <option value="">全部狀態</option><option value="pend">待登錄</option><option value="done">已登錄</option><option value="nodef">缺失未建立</option><option value="nofile">已登錄、未上傳紀錄表</option>
-        </select>
-        <input type="search" id="q" placeholder="搜尋工程名稱、單位…">
-      </div>
-      <div class="caselist" id="caseList"><div class="loading">讀取案件中…</div></div>
-      <div id="selectedCase"></div>
-    </section>
-
-    <section class="card">
-      <h2><span class="step">2</span>上傳督導／查核紀錄表</h2>
+      <h2><span class="step">1</span>上傳督導／查核紀錄表</h2>
       <div class="drop" id="drop">將紀錄表拖曳到這裡，或<b>點此選擇檔案</b><br><span class="muted">接受 .odt、.docx、.doc、.pdf（請上傳最終版紀錄表；.doc 與掃描 PDF 會以 Google 文件轉檔取文字）</span></div>
       <input type="file" id="fileInput" accept=".odt,.docx,.doc,.pdf" hidden>
       <div class="filebox" id="fileBox"></div>
       <details class="raw" id="rawBox" style="display:none"><summary>檢視解析出的原文</summary><pre id="rawText"></pre></details>
       <div class="sub" style="margin-top:14px">已儲存的紀錄表原檔</div>
-      <div class="filebox" id="savedFiles"><span class="muted">請先選擇案件</span></div>
+      <div class="filebox" id="savedFiles"><span class="muted">請先到清單選擇案件</span></div>
     </section>
     <section class="card">
-      <h2><span class="step">3</span>工程基本資料比對<span class="sp"></span><span class="muted" style="font-weight:400">勾選「更新」的欄位，儲存時以紀錄表內容寫回資料庫</span></h2>
+      <h2><span class="step">2</span>工程基本資料比對<span class="sp"></span><span class="muted" style="font-weight:400">勾選「更新」的欄位，儲存時以紀錄表內容寫回資料庫</span></h2>
       <div id="cmpBox"><div class="empty-hint">上傳紀錄表後自動比對。</div></div>
     </section>
   </div>
@@ -926,8 +906,8 @@ dialog.msheet::backdrop{background:rgba(15,23,32,.45);overflow:hidden;overscroll
   <!-- 右：督導查核結果 -->
   <div class="col right">
     <section class="card">
-      <h2><span class="step">4</span>督導查核結果（由紀錄表解析，可修改）<span class="sp"></span><span class="muted" id="kindTag"></span></h2>
-      <div id="resultBox"><div class="empty-hint">選擇案件並上傳紀錄表後，這裡會顯示分數、缺失與委員意見。</div></div>
+      <h2><span class="step">3</span>督導查核結果（由紀錄表解析，可修改）<span class="sp"></span><span class="muted" id="kindTag"></span></h2>
+      <div id="resultBox"><div class="empty-hint">從清單選好案件並上傳紀錄表後，這裡會顯示分數、缺失與委員意見。</div></div>
     </section>
   </div>
 </div>
@@ -946,7 +926,7 @@ window.REC_EMBED = true;
 
 /* =====================================================================
  * 督導紀錄登錄（115/10 改版）
- * 流程：選擇案件 → 上傳最終版督導／查核紀錄表（.odt／.docx／.doc／.pdf）
+ * 流程：在清單選擇案件（「紀錄表」欄的登錄／修改）→ 上傳最終版督導／查核紀錄表（.odt／.docx／.doc／.pdf）
  *       → 解析分數、優點、缺點（代碼、等級、扣點）、規劃設計問題及建議、其他建議、檢驗拆驗、品質指標
  *       → 與資料庫的工程基本資料比對（可勾選更新）
  *       → 儲存：成績、缺失、完整內容、紀錄表原檔（存擁有者雲端硬碟，日後可在系統內下載）
@@ -983,7 +963,7 @@ const canEdit = () => !S.perms || S.perms.indexOf('督導紀錄編輯') >= 0;
 const nameKey = s => String(s||'').replace(/[\s()（）、，,。.\-－~～]/g,'');
 
 /* =====================================================================
- * 1. 案件清單（年度、月份、項目、狀態篩選；精簡欄位）
+ * 1. 目前案件（案件一律在清單選：清單「紀錄表」欄按登錄／修改）
  * ===================================================================== */
 const DJ_LS='dk_dj_v2';
 let preDone=false;
@@ -998,7 +978,7 @@ async function loadInit(){
     applyInit(d,false);
   }catch(e){
     if(cached){ toast('無法讀取最新資料：'+(e.message||e)); return; }
-    $('caseList').innerHTML = `<div class="loading" style="color:var(--err)">案件讀取失敗：${esc(e.message||e)}</div>`;
+    $('selectedCase').innerHTML = `<div class="loading" style="color:var(--err)">案件讀取失敗：${esc(e.message||e)}</div>`;
   }
 }
 function applyInit(d, stale){
@@ -1008,76 +988,21 @@ function applyInit(d, stale){
   S.perms = d.perms || S.perms;
   $('codeList').innerHTML = Object.entries(S.codes).map(([c,t])=>`<option value="${esc(c)}">${esc(String(t).replace(/□/g,'').slice(0,40))}</option>`).join('');
   $('loadedAt').textContent = stale ? '暫存資料，更新中…' : '資料讀取：'+R(d.loadedAt);
-  initFilters();
-  if (selId) { const c = S.cases.find(x => x['案件編號'] === selId); if (c) { S.sel = c; renderSelHead(c); } }
-  renderCases();
-  if (PRE_ID && !preDone) { const c = S.cases.find(x => x['案件編號'] === PRE_ID); if (c) { preDone = true; focusCase(c); } }
+  if (selId) { const c = S.cases.find(x => x['案件編號'] === selId); if (c) S.sel = c; }
+  if (PRE_ID && !preDone && S.cases.some(x => x['案件編號'] === PRE_ID)) { preDone = true; selectCase(PRE_ID); }
+  else renderSelHead(S.sel);
   $('rBtnSave').style.display = canEdit() ? '' : 'none';
 }
-function initFilters(){
-  const ys=[...new Set(S.cases.map(c=>+c['年度']).filter(Boolean))].sort((a,b)=>b-a);
-  const curY=$('rfYear').value || String(new Date().getFullYear()-1911);
-  $('rfYear').innerHTML='<option value="">全部年度</option>'+ys.map(y=>`<option value="${y}">${y} 年</option>`).join('');
-  $('rfYear').value = ys.indexOf(+curY)>=0 ? curY : (ys[0]?String(ys[0]):'');
-  if(!$('rfMonth').options.length) $('rfMonth').innerHTML='<option value="">全部月份</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 月</option>`).join('');
-  const curT=$('rfType').value, ts=[...new Set(S.cases.map(c=>c['項目']).filter(Boolean))];
-  $('rfType').innerHTML='<option value="">全部項目</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join('');
-  $('rfType').value=curT;
-}
-['rfYear','rfMonth','rfType','rfState'].forEach(id=>$(id).onchange=renderCases);
-$('q').oninput=renderCases;
-/** 文字輸入框右側加「×」一鍵清除（清除後觸發 input 事件，篩選立即更新） */
-function addClearR(inp) {
-  if (!inp || inp.parentNode.classList.contains('clrw')) return;
-  const w = document.createElement('span'); w.className = 'clrw'; w.style.minWidth = inp.style.minWidth || '';
-  inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
-  const x = document.createElement('button'); x.type = 'button'; x.className = 'clrx'; x.title = '清除'; x.textContent = '×'; w.appendChild(x);
-  const upd = () => w.classList.toggle('has', !!inp.value);
-  inp.addEventListener('input', upd); upd();
-  x.onclick = () => { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); };
-  // 程式改值（例如重設篩選）時也更新 × 顯示
-  const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-  Object.defineProperty(inp, 'value', { get() { return d.get.call(this); }, set(v) { d.set.call(this, v); upd(); } });
-}
-addClearR($('q'));
-S.sort = (()=>{ try{ return JSON.parse(localStorage.getItem('dk_sort_rec2'))||null; }catch(e){ return null; } })() || {k:'日期', d:-1};
+/** 回清單換案件；還沒選案件時順便只列出待登錄的案件 */
+$('rToList').onclick = () => {
+  if (!window.setView) return;
+  setView('list');
+  if (!S.sel) { const st = document.getElementById('fStatus'); if (st) { st.value = '待登錄結果'; st.dispatchEvent(new Event('change')); } }
+  window.scrollTo(0, 0);
+};
 const shortType = t => ({'代部查核':'代部','本部查核':'本部','中央查核':'中央'}[t]||t);
 const shortUnit = u => String(u||'').replace(/管理處$/,'').replace(/(縣|市)政府$/,'$1府');
 const hasRes = c => (c['成績']!==''&&c['成績']!=null) || +c['缺失數']>0;
-function sortVal(c,k){
-  if(k==='結果'){ const n=parseFloat(c['成績']); return isNaN(n)?(hasRes(c)?0:''):n; }
-  if(k==='單位' && window.dkUnitRank) return window.dkUnitRank(c[k]);
-  return c[k]==null?'':String(c[k]);
-}
-function renderCases(){
-  const y=$('rfYear').value, m=$('rfMonth').value, t=$('rfType').value, st=$('rfState').value, q=$('q').value.trim().toLowerCase();
-  const list=S.cases.filter(c=> (!y || String(c['年度'])===y) && (!m || (c['日期'] && +c['日期'].slice(5,7)===+m)) && (!t || c['項目']===t) &&
-    (!st || (st==='pend'&&!hasRes(c)&&c['狀態']!=='已排定') || (st==='done'&&hasRes(c)) || (st==='nodef'&&c['缺失未建立']) || (st==='nofile'&&hasRes(c)&&!c['原檔'])) &&
-    (!q || [c['案件編號'],c['工程名稱'],c['單位'],R(c['日期'])].join(' ').toLowerCase().includes(q)));
-  const k=S.sort.k, d=S.sort.d;
-  list.sort((a,b)=>{ const va=sortVal(a,k), vb=sortVal(b,k); if((va==='')!==(vb==='')) return va===''?1:-1;
-    const r = va===''?0 : typeof va==='number'? va-vb : coll.compare(va,vb); return r*d || String(b['日期']).localeCompare(String(a['日期'])); });
-  if(!list.length){ $('caseList').innerHTML='<div class="loading">沒有符合的案件</div>'; return; }
-  const TH=[['日期','日期','c-date'],['項目','項目','c-type'],['單位','單位','c-unit'],['工程名稱','工程名稱',''],['結果','結果','c-res']];
-  const res = c => c['狀態']==='已排定' ? '<span class="muted">未辦理</span>' : !hasRes(c) ? '<span class="badge warn">待登錄</span>' :
-    `<b>${esc(c['成績']||'—')}</b> <span class="muted">${c['缺失未建立']?'缺失未建':(c['缺失數']||0)+'項'}</span>${c['原檔']?' <span title="已上傳紀錄表原檔">📎</span>':''}`;
-  $('caseList').innerHTML = `<table><colgroup>${TH.map(x=>`<col class="${x[2]}">`).join('')}</colgroup><thead><tr>${TH.map(([key,l])=>`<th data-k="${key}" class="${k===key?'sorted':''}" title="點選排序">${l}${k===key?`<span class="ar">${d<0?'▼':'▲'}</span>`:''}</th>`).join('')}</tr></thead><tbody>${
-    list.map(c=>`<tr class="pick ${S.sel&&S.sel['案件編號']===c['案件編號']?'sel':''}" data-id="${esc(c['案件編號'])}" title="${esc(c['案件編號']+'｜'+c['單位']+'｜'+c['工程名稱'])}"><td>${c['日期']?esc(R(c['日期'])):'<span class="muted">未定</span>'}</td><td>${esc(shortType(c['項目']))}</td><td>${esc(shortUnit(c['單位']))}</td><td><div class="nm">${esc(c['工程名稱'])}</div></td><td>${res(c)}</td></tr>`).join('')
-  }</tbody></table>`;
-  $('caseList').querySelectorAll('tr.pick').forEach(tr=>tr.onclick=()=>selectCase(tr.dataset.id));
-  $('caseList').querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{
-    const key=th.dataset.k; S.sort = S.sort.k===key ? {k:key, d:-S.sort.d} : {k:key, d: ['日期','結果'].includes(key) ? -1 : 1};
-    try{ localStorage.setItem('dk_sort_rec2', JSON.stringify(S.sort)); }catch(e){}
-    renderCases();
-  });
-}
-/** 由其他頁指定案件：切到該年度、月份後選取 */
-function focusCase(c){
-  if(String(c['年度'])!==$('rfYear').value) $('rfYear').value=String(c['年度']||'');
-  $('rfMonth').value=''; $('rfState').value=''; $('q').value='';
-  selectCase(c['案件編號']);
-  const tr=$('caseList').querySelector('tr.sel'); if(tr) tr.scrollIntoView({block:'center'});
-}
 function selectCase(id){
   const c=S.cases.find(x=>x['案件編號']===id); if(!c) return;
   if(S.sel && S.sel['案件編號']!==id && S.file && !confirm('切換案件會清除目前上傳、尚未儲存的紀錄表，確定？')) return;
@@ -1086,11 +1011,13 @@ function selectCase(id){
   renderSelHead(c);
   // 網址記住目前選的案件，重新整理後自動選回
   try{ const u=new URL(location.href); u.searchParams.set('id',id); history.replaceState(null,'',u); }catch(e){}
-  renderCases(); renderFile(); renderResult(); renderCmp(); updateSave();
+  renderFile(); renderResult(); renderCmp(); updateSave();
   loadSaved(c);
 }
-/** 督導紀錄：上方「目前選取案件」摘要（成績、缺失數隨資料更新） */
+/** 督導紀錄：上方「目前案件」摘要（成績、缺失數隨資料更新）；還沒選案件時提示到清單選 */
 function renderSelHead(c){
+  $('rToList').textContent = c ? '回清單換案件' : '到清單找待登錄的案件';
+  if(!c){ $('selectedCase').innerHTML = '<div class="empty-hint" style="padding:14px 10px">還沒選案件。請到「清單」找到案件，在「紀錄表」欄按「登錄紀錄」（已登錄的按「修改紀錄」）。</div>'; return; }
   $('selectedCase').innerHTML = `<div class="selected-case"><b>${esc(c['工程名稱'])}</b><br><span class="muted">${esc(c['案件編號'])}｜${esc(R(c['日期'])||'日期未定')}｜${esc(c['項目'])}｜${esc(c['單位'])}｜委員：${esc([c['委員1'],c['委員2']].filter(Boolean).join('、')||'—')}｜目前：${hasRes(c)?'成績 '+esc(c['成績']||'—')+'、缺失 '+(c['缺失數']||0)+' 項':'尚未登錄'}</span></div>`;
 }
 /* 已儲存的結果與原檔清單；有完整內容則帶回右側供檢視或修改 */
@@ -1113,8 +1040,10 @@ async function loadSaved(c){
 /** 已儲存的紀錄表原檔清單（可開啟、下載；有編輯權限者可刪除上錯的檔案） */
 function renderSavedFiles(id){
   const r=S.saved||{};
-  $('savedFiles').innerHTML = (r.files||[]).length ? r.files.map(f=>`<div class="fileitem">📎 <b>${esc(f.檔名)}</b><span class="muted">${esc(R(f.上傳時間))}　${esc(f.上傳者)}${f.大小?'　'+Math.max(1,Math.round(f.大小/1024))+' KB':''}</span><a class="mini" href="https://drive.google.com/file/d/${encodeURIComponent(f.檔案ID)}/view" target="_blank" rel="noopener" style="text-decoration:none">開啟</a><button class="mini" data-fid="${esc(f.檔案ID)}" data-fn="${esc(f.檔名)}">下載</button>${canEdit()?`<button class="mini" data-refid="${esc(f.檔案ID)}" data-fn="${esc(f.檔名)}" title="用系統裡的這份原檔重新解析，不必下載再上傳">重新讀取</button>`:''}${canEdit()?`<button class="mini" data-delf="${esc(f.檔案ID)}" data-fn="${esc(f.檔名)}" style="color:var(--err)">刪除</button>`:''}</div>`).join('')
+  $('savedFiles').innerHTML = (r.files||[]).length ? r.files.map(f=>`<div class="fileitem">📎 <b>${esc(f.檔名)}</b><span class="muted">${esc(R(f.上傳時間))}　${esc(f.上傳者)}${f.大小?'　'+Math.max(1,Math.round(f.大小/1024))+' KB':''}</span><button class="mini" data-vfid="${esc(f.檔案ID)}" data-fn="${esc(f.檔名)}" title="直接開啟，不用下載">開啟</button><button class="mini" data-fid="${esc(f.檔案ID)}" data-fn="${esc(f.檔名)}">下載</button>${canEdit()?`<button class="mini" data-refid="${esc(f.檔案ID)}" data-fn="${esc(f.檔名)}" title="用系統裡的這份原檔重新解析，不必下載再上傳">重新讀取</button>`:''}${canEdit()?`<button class="mini" data-delf="${esc(f.檔案ID)}" data-fn="${esc(f.檔名)}" style="color:var(--err)">刪除</button>`:''}</div>`).join('')
     : '<span class="muted">此案件尚未上傳紀錄表原檔</span>';
+  // 開啟：與清單相同（.odt 在系統內預覽，其他用雲端硬碟線上開啟）
+  $('savedFiles').querySelectorAll('[data-vfid]').forEach(b=>b.onclick=()=> window.viewFile ? window.viewFile(b, b.dataset.vfid) : window.open('https://drive.google.com/file/d/'+encodeURIComponent(b.dataset.vfid)+'/view','_blank','noopener'));
   $('savedFiles').querySelectorAll('[data-fid]').forEach(b=>b.onclick=()=>downloadSaved(b.dataset.fid, b.dataset.fn, b));
   $('savedFiles').querySelectorAll('[data-refid]').forEach(b=>b.onclick=()=>rereadSaved(b.dataset.refid, b.dataset.fn, b));
   $('savedFiles').querySelectorAll('[data-delf]').forEach(b=>b.onclick=()=>deleteSaved(id, b.dataset.delf, b.dataset.fn));
@@ -1128,7 +1057,7 @@ async function deleteSaved(id, fid, name){
     done();
     if(S.sel && S.sel['案件編號']===id){ S.saved=Object.assign(S.saved||{}, {files:r.files||[]}); renderSavedFiles(id); }
     const c=S.cases.find(x=>x['案件編號']===id); if(c) c['原檔']=(r.files||[]).length;
-    renderCases(); toast('已刪除原檔：'+name, 4000);
+    toast('已刪除原檔：'+name, 4000);
     if(window.REC_onSaved) window.REC_onSaved(id);
   }catch(e){ done(); toast('刪除失敗：'+(e.message||e), 6000); }
 }
@@ -1167,7 +1096,7 @@ function setupDrop(){
   drop.ondrop=e=>{ e.preventDefault(); drop.classList.remove('over'); if(e.dataTransfer.files[0]) addFile(e.dataTransfer.files[0]); };
 }
 async function addFile(file, savedFid){
-  if(!S.sel){ toast('請先在左側選擇案件'); return; }
+  if(!S.sel){ toast('請先到清單選擇案件'); return; }
   const ext=(file.name.split('.').pop()||'').toLowerCase();
   if(['odt','docx','doc','pdf'].indexOf(ext)<0){ toast('只接受 .odt、.docx、.doc、.pdf'); return; }
   if(file.size>MAX_FILE){ toast('檔案超過 20MB'); return; }
@@ -1415,7 +1344,7 @@ function splitDefect(t){
 function renderResult(){
   const r=S.rec;
   $('kindTag').textContent = r ? (r._fromSaved?'已儲存的結果':(r.kind?r.kind+'紀錄表':'')) : '';
-  if(!S.sel){ $('resultBox').innerHTML='<div class="empty-hint">請先在左側選擇案件。</div>'; return; }
+  if(!S.sel){ $('resultBox').innerHTML='<div class="empty-hint">請先到清單選擇案件。</div>'; return; }
   if(!r){ $('resultBox').innerHTML='<div class="empty-hint">請在左側上傳紀錄表'+(canEdit()?'；或 <button id="startManual">直接手動輸入</button>':'')+'</div>';
     if($('startManual')) $('startManual').onclick=()=>{ S.rec={v:2,kind:'',score:'',good:[],bad:[],design:[],other:[],inspect:'',quality:'',fields:{},badTotal:''}; renderResult(); renderCmp(); updateSave(); }; return; }
   const ro = !canEdit();
@@ -1524,7 +1453,7 @@ const SAVE_TXT='儲存結果到資料庫（含紀錄表原檔）';
 function updateSave(){
   $('rBtnSave').disabled=!(S.sel && S.rec);
   $('saveHint').classList.remove('ok');
-  $('saveHint').textContent = !S.sel ? '請選擇案件' : !S.rec ? '請上傳紀錄表或手動輸入' : (S.file && !S.file.savedFid ? '將儲存：成績、缺失、完整內容與紀錄表原檔' : S.file ? '將儲存：成績、缺失與完整內容（原檔已在系統，不重複上傳）' : '將儲存：成績、缺失與完整內容（未附原檔）');
+  $('saveHint').textContent = !S.sel ? '請先到清單選擇案件' : !S.rec ? '請上傳紀錄表或手動輸入' : (S.file && !S.file.savedFid ? '將儲存：成績、缺失、完整內容與紀錄表原檔' : S.file ? '將儲存：成績、缺失與完整內容（原檔已在系統，不重複上傳）' : '將儲存：成績、缺失與完整內容（未附原檔）');
 }
 async function save(force){
   if(!S.sel||!S.rec) return;
@@ -1552,7 +1481,6 @@ async function save(force){
     const c=S.cases.find(x=>x['案件編號']===caseId);   // 以開始儲存時的案件為準
     if(c) Object.assign(c, { 成績: r.score, 缺失數: String(res.defects||''), 缺失未建立: false, 原檔: (+c['原檔']||0)+(res.file?1:0) }, info);
     if(S.sel && S.sel['案件編號']===caseId){ S.file=null; S.rec._fromSaved=true; renderFile(); selectCase(caseId); }
-    renderCases();
     if(window.REC_onSaved) window.REC_onSaved(caseId);
     $('rBtnSave').textContent=SAVE_TXT; updateSave();
     // 完成訊息留在下方按鈕列，直到切換案件或再修改
@@ -1717,7 +1645,7 @@ $('bGo').onclick=async()=>{
     }catch(e){ it.err='失敗：'+(e.message||e); }
     bRender();
   }
-  B.busy=false; bRender(); renderCases();
+  B.busy=false; bRender(); if(S.sel) renderSelHead(S.sel);
   toast(`批次匯入完成：成功 ${ok} 份`+(ok<todo.length?`，失敗 ${todo.length-ok} 份`:''), 5000);
   if(last && window.REC_onSaved) window.REC_onSaved(last);
 };
@@ -1736,11 +1664,11 @@ window.REC = {
     else S.cases.push(Object.assign({ 原檔:0, 缺失數:'', 缺失未建立:false }, c));
     if(!recStarted) return;
     const cur = S.sel && S.cases.find(x=>x['案件編號']===S.sel['案件編號']);
-    if(S.sel && !cur){ S.sel=null; $('selectedCase').innerHTML=''; }
+    if(S.sel && !cur){ S.sel=null; renderSelHead(null); }
     else if(cur){ S.sel=cur; renderSelHead(cur); renderCmp(); }
-    renderCases();
   },
-  open(id){ PRE_ID=id||''; preDone=false; const c=S.cases.find(x=>x['案件編號']===id); if(c){ preDone=true; focusCase(c); } }
+  /** 由清單「登錄／修改」帶入案件 */
+  open(id){ PRE_ID=id||''; preDone=false; if(S.cases.some(x=>x['案件編號']===id)){ preDone=true; selectCase(id); } }
 };
 window.__REC_parse = lines => parseRecord(lines);   // 測試用
 if(!window.REC_EMBED) recStart();
@@ -1788,24 +1716,11 @@ if(!window.REC_EMBED) recStart();
         <textarea id="voidReason" placeholder="請填寫作廢原因（必填），例如：與 115-0042 重複登錄"></textarea>
         <div class="row" style="margin-top:6px"><button class="b d" id="btnVoidGo">確定作廢</button><button class="b" id="btnVoidBack">返回</button></div>
       </div>
-      <details id="resBox" class="hide"><summary id="resSum">督導查核結果</summary><div class="log" id="resList" style="max-height:260px">讀取中…</div></details>
-      <details id="impBox" class="hide"><summary id="impSum">改善檔案</summary>
-        <div class="log" id="impList" style="max-height:220px">讀取中…</div>
-        <div id="impUp" class="impup">
-          <label class="b" style="cursor:pointer">選擇檔案…<input type="file" id="impFile" multiple style="display:none"></label>
-          <span class="cnt" id="impPick">可多選；PDF、Word、ODT、圖片、壓縮檔皆可，每檔 20MB 以內</span>
-          <label style="font-size:13px;white-space:nowrap"><input type="checkbox" id="impDone"> 同時標記「改善完成」</label>
-          <button class="b p" id="impGo" disabled>上傳</button>
-        </div>
-      </details>
       <details id="logBox" class="hide"><summary>異動紀錄</summary><div class="log" id="logList">讀取中…</div></details>
     </div>
     <footer>
       <button class="b p" id="btnSave">儲存</button>
       <button class="b p hide" id="btnForce">仍要儲存</button>
-      <button class="b hide" id="btnRecord" title="到督導查核紀錄頁上傳紀錄表、修改成績與缺失">修改紀錄</button>
-      <button class="b hide" id="btnRecFile" title="線上開啟上傳的督導／查核紀錄表原檔">紀錄檔案</button>
-      <button class="b hide" id="btnOpenImp" title="檢視、上傳機關回復的改善檔案">改善檔案</button>
       <button class="b d hide" id="btnCancel">取消行程…</button>
       <button class="b d hide" id="btnVoid">作廢（登錄錯誤）…</button>
       <button class="b hide" id="btnRestore">還原行程</button>
@@ -1815,6 +1730,24 @@ if(!window.REC_EMBED) recStart();
   </div>
 </div>
 
+<dialog id="impDlg" class="dlg" closedby="any" aria-labelledby="impDlgT">
+  <header><h3 id="impDlgT">改善檔案</h3><span class="sp"></span><button class="b" id="impDlgClose">關閉</button></header>
+  <div class="bd">
+    <p class="cnt" id="impCase" style="margin:0 0 8px;overflow-wrap:anywhere"></p>
+    <div class="log" id="impList" style="max-height:50vh">讀取中…</div>
+    <div id="impUp" class="impup">
+      <label class="b" style="cursor:pointer">選擇檔案…<input type="file" id="impFile" multiple style="display:none"></label>
+      <span class="cnt" id="impPick">可多選；PDF、Word、ODT、圖片、壓縮檔皆可，每檔 20MB 以內</span>
+      <label style="font-size:13px;white-space:nowrap"><input type="checkbox" id="impDone"> 同時標記「改善完成」</label>
+      <button class="b p" id="impGo" disabled>上傳</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="docPrev" class="dlg" closedby="any" aria-labelledby="docPrevT">
+  <header><h3 id="docPrevT" style="overflow-wrap:anywhere">檔案預覽</h3><span class="sp"></span>
+    <button class="b" id="docPrevDrive" style="margin-right:8px" title="雲端硬碟不能預覽 .odt，會改成下載">在雲端硬碟開啟</button><button class="b" id="docPrevClose">關閉</button></header>
+  <div class="bd"><div class="odt" id="docPrevBody"></div></div>
+</dialog>
 <dialog id="impPrev" class="dlg" closedby="any" aria-labelledby="impPrevT">
   <header><h3 id="impPrevT" style="overflow-wrap:anywhere">檔案預覽</h3><span class="sp"></span>
     <button class="b" id="ipPrev" aria-label="上一頁">‹ 上一頁</button><span class="cnt" id="ipPage" style="margin:0 8px;white-space:nowrap"></span><button class="b" id="ipNext" aria-label="下一頁">下一頁 ›</button>
@@ -1854,8 +1787,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const has = p => !!(S.me && (S.me.perms || []).indexOf(p) >= 0);
 const canEdit = () => has('行程編輯');
 const PERM_GROUPS = [
-  ['行程（清單／月曆／期限提醒）', [['行程檢視', '檢視；線上開啟改善檔案'], ['行程編輯', '新增、修改、取消、還原；上傳／刪除改善檔案'], ['行程作廢', '作廢及檢視已作廢']]],
-  ['督導查核紀錄', [['督導紀錄檢視', '在清單的行程中查看督導查核結果；線上開啟紀錄表原檔'], ['督導紀錄編輯', '督導查核紀錄分頁：登錄結果、上傳紀錄表、紀錄表轉檔、批次匯入（含暫存區）']]],
+  ['行程（清單／月曆／期限提醒）', [['行程檢視', '檢視；在清單直接開啟改善檔案、列出全部改善檔案'], ['行程編輯', '新增、修改、取消、還原；在清單上傳／刪除改善檔案'], ['行程作廢', '作廢及檢視已作廢']]],
+  ['督導查核紀錄', [['督導紀錄檢視', '在清單直接開啟紀錄表原檔（.odt 在系統內預覽）'], ['督導紀錄編輯', '清單「登錄紀錄／修改紀錄」進入督導查核紀錄分頁：登錄結果、上傳紀錄表、紀錄表轉檔、批次匯入（含暫存區）']]],
   ['統計', [['統計', '統計分頁；缺失彙整與統計一覽表下載 Excel、存到雲端硬碟'], ['年度目標', '年度目標頁：各年度督導、代部查核件數與目標達成率（檢視、下載）'], ['委員統計', '委員統計表與委員出席明細'], ['督導月統計表', '督導月統計表選單（檢視、下載 Excel）'], ['統計設定', '修改年度目標件數、計畫起始日與月統計表手填欄位']]],
   ['管理', [['帳號管理', '帳號與權限、各帳號操作紀錄（儲存帳號時自動更新檔案資料夾共用）'], ['系統維護', '日曆同步、國定假日、搬遷待確認清單、標案清單上傳、改善檔案自動匯入與待對應處理、資料庫備份、代碼建議模型更新']]],
   ['實驗功能', [['代碼建議（實驗）', '代碼建議分頁：依缺失紀錄文字建議缺失代碼、送出回饋、查看回饋統計（不寫入正式資料；管理者預設不含，需個別勾選）']]]
@@ -1989,13 +1922,12 @@ function refreshOpenDlg(stale) {
     const fresh = S.cases.find(x => x.案件編號 === S.editing.案件編號);
     if (!fresh || stale) return;
     if (!S.dlgDirty) {
-      const imp = $('impBox').open, log = $('logBox').open, res = $('resBox').open;
+      const log = $('logBox').open;
       openCase(fresh.案件編號);
-      $('impBox').open = imp; $('logBox').open = log; $('resBox').open = res;
+      $('logBox').open = log;
     } else {
       S.editing = fresh;
       $('dlgStatus').innerHTML = stBadge(fresh) + (fresh.取消原因 ? ' <span class="cnt">原因：' + esc(fresh.取消原因) + '</span>' : '');
-      if (fresh.狀態 !== '已作廢') impSummary(fresh);
     }
     return;
   }
@@ -2315,7 +2247,6 @@ let _dcT = null;
 function dataChanged(opt) {
   opt = opt || {};
   S._statFresh = false; S.tierMemo = {};
-  if (opt.id && S.resMemo) delete S.resMemo[opt.id]; else S.resMemo = {};
   clearTimeout(_dcT);
   _dcT = setTimeout(async () => {
     await boot(S.year, true);
@@ -2520,10 +2451,24 @@ function renderList() {
     '<td>' + esc([c.委員1, c.委員2].filter(x => x).join('、')) + '</td><td>' + esc(c.領隊) + '</td>' +
     '<td>' + stBadge(c) + '</td><td>' + R(c.紀錄表期限) + '</td><td>' + R(c.報部改善期限) + (c.改善完成 === true ? ' ✔' : '') + '</td>' +
     '<td style="text-align:center">' + (c.檢驗拆驗 ? '<span class="insp ' + (c.檢驗拆驗 === '有' ? 'y' : 'n') + '">' + esc(c.檢驗拆驗) + '</span>' : '') + '</td>' +
-    '<td>' + (+c.改善檔數 >= 1 ? '<button class="b lbtn" data-fid="' + esc(c.改善檔ID) + '" data-fn="' + esc(c.改善檔名) + '" title="線上開啟' + (+c.改善檔數 > 1 ? '最新一份（共 ' + c.改善檔數 + ' 份，其他請開啟案件查看）' : '') + '：' + esc(c.改善檔名) + '">📄 開啟</button>'
-      : /^https?:\/\//i.test(c.改善檔案 || '') ? '<button class="b lbtn" data-url="' + esc(c.改善檔案) + '" title="舊資料連結：' + esc(c.改善檔案) + '">🔗 連結</button>' : '') + '</td>' +
-    '<td>' + (c.原檔ID && has('督導紀錄檢視') ? '<button class="b lbtn" data-fid="' + esc(c.原檔ID) + '" data-fn="' + esc(c.原檔名) + '" title="線上開啟：' + esc(c.原檔名) + '">📄 原檔</button>' : '') + '</td></tr>').join('') ||
+    '<td>' + impCell(c) + '</td><td>' + recCell(c) + '</td></tr>').join('') ||
     '<tr><td colspan="12" class="cnt">沒有符合條件的案件</td></tr>';
+}
+/** 清單「改善檔案」欄：開啟最新一份；多份時「共 n 份」看全部；可編輯者「＋」上傳 */
+function impCell(c) {
+  const n = +c.改善檔數 || 0, off = c.狀態 === '已作廢';
+  const open = n >= 1 ? '<button class="b lbtn" data-fid="' + esc(c.改善檔ID) + '" data-fn="' + esc(c.改善檔名) + '" title="線上開啟' + (n > 1 ? '最新一份' : '') + '：' + esc(c.改善檔名) + '">📄 開啟</button>'
+    : /^https?:\/\//i.test(c.改善檔案 || '') ? '<button class="b lbtn" data-url="' + esc(c.改善檔案) + '" title="舊資料連結：' + esc(c.改善檔案) + '">🔗 連結</button>' : '';
+  const more = off ? '' : n > 1 ? ' <button class="b lbtn" data-impdlg="' + esc(c.案件編號) + '" title="列出全部改善檔案' + (canEdit() ? '、上傳或刪除' : '') + '">共 ' + n + ' 份</button>'
+    : canEdit() && (stOf(c) === '待登錄結果' || stOf(c) === '已登錄結果') ? ' <button class="b lbtn" data-impdlg="' + esc(c.案件編號) + '" title="上傳改善檔案' + (n ? '、刪除已上傳的檔案' : '') + '" aria-label="上傳改善檔案">' + (n ? '＋' : '＋ 改善檔') + '</button>' : '';
+  return open + more;
+}
+/** 清單「紀錄表」欄：開啟原檔；有督導查核紀錄編輯權限者「登錄／修改」到督導查核紀錄頁 */
+function recCell(c) {
+  const st = stOf(c);
+  const open = c.原檔ID && has('督導紀錄檢視') ? '<button class="b lbtn" data-fid="' + esc(c.原檔ID) + '" data-fn="' + esc(c.原檔名) + '" title="線上開啟：' + esc(c.原檔名) + '">📄 原檔</button>' : '';
+  const rec = has('督導紀錄編輯') && (st === '待登錄結果' || st === '已登錄結果') ? ' <button class="b lbtn" data-rec="' + esc(c.案件編號) + '" title="到督導查核紀錄頁' + (st === '待登錄結果' ? '上傳紀錄表、登錄成績與缺失' : '修改成績與缺失、重新上傳紀錄表') + '">' + (st === '待登錄結果' ? '登錄紀錄' : '修改紀錄') + '</button>' : '';
+  return open + rec;
 }
 ['fMonth', 'fType', 'fUnit', 'fStatus'].forEach(id => $(id).onchange = renderList);
 $('fKey').oninput = renderList;
@@ -2542,10 +2487,11 @@ function addClear(inp) {
 }
 addClear($('fKey'));
 $('listBody').addEventListener('click', e => {
-  // 列上的按鈕：改善檔案、紀錄表原檔都以雲端硬碟線上開啟（新分頁），不開啟對話框
+  // 列上的按鈕：直接開啟檔案、改善檔案清單、到督導查核紀錄頁登錄；點列的其他地方才開案件資料
   const u = e.target.closest('[data-url]'); if (u) { e.stopPropagation(); window.open(u.dataset.url, '_blank', 'noopener'); return; }
   const f = e.target.closest('[data-fid]'); if (f) { e.stopPropagation(); viewFile(f); return; }
-  const im = e.target.closest('[data-imp]'); if (im) { e.stopPropagation(); openCase(im.dataset.imp); $('btnOpenImp').click(); return; }
+  const im = e.target.closest('[data-impdlg]'); if (im) { e.stopPropagation(); openImp(im.dataset.impdlg); return; }
+  const rc = e.target.closest('[data-rec]'); if (rc) { e.stopPropagation(); setView('rec'); REC.open(rc.dataset.rec); window.scrollTo(0, 0); return; }
   const tr = e.target.closest('tr[data-id]'); if (tr) openCase(tr.dataset.id);
 });
 /* ===================== 下載（CSV／Excel） ===================== */
@@ -3525,34 +3471,45 @@ $('v-due').addEventListener('click', e => { const it = e.target.closest('.it'); 
 const FIELDS = ['日期', '項目', '單位', '工作人員', '工程名稱', '委員1', '委員2', '領隊', '所屬計畫', '報部改善期限', '檢驗拆驗', '備註'];
 /* ---------- 改善檔案（對話框內區塊：清單、下載、上傳、刪除） ---------- */
 function fileB64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
-$('btnOpenImp').onclick = () => { $('impBox').open = true; $('impBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-$('impBox').addEventListener('toggle', () => { if ($('impBox').open && S.editing) loadImp(S.editing.案件編號); });
-function impSummary(c) { const n = +(c && c.改善檔數) || 0; $('impSum').textContent = '改善檔案（' + (n ? n + ' 份' : '尚未上傳') + (c && c.改善完成 === true ? '，已改善完成' : '') + '）'; }
+/** 改善檔案視窗（由清單「共 n 份」或「＋」開啟）：列出全部檔案；有「行程編輯」權限可上傳、刪除 */
+function openImp(id) {
+  const c = S.cases.find(x => x.案件編號 === id); if (!c) return;
+  S.impCase = c;
+  impHead(c);
+  $('impUp').classList.toggle('hide', !canEdit()); $('impFile').value = ''; $('impGo').disabled = true; $('impDone').checked = false;
+  $('impList').textContent = '讀取中…';
+  $('impDlg').showModal();
+  loadImp(id);
+}
+function impHead(c) { $('impCase').textContent = c.案件編號 + '｜' + (R(c.日期) || '日期未定') + '｜' + c.單位 + '｜' + c.工程名稱 + (c.改善完成 === true ? '（已改善完成）' : ''); }
+$('impDlgClose').onclick = () => $('impDlg').close();
+$('impDlg').addEventListener('close', () => { S.impCase = null; });
 async function loadImp(id) {
   $('impList').textContent = '讀取中…';
-  try { const r = await api('impList', { id: id }); if (S.editing && S.editing.案件編號 === id) showImp(r); }
+  try { const r = await api('impList', { id: id }); if (S.impCase && S.impCase.案件編號 === id) showImp(r); }
   catch (e) { $('impList').textContent = '讀取失敗：' + errMsg(e); }
 }
 function showImp(r) {
   const ed = canEdit();
   $('impList').innerHTML = (r.files.length ? r.files.map(f => '<div class="improw"><span class="nm">📎 ' + esc(f.檔名) + ' <span class="cnt">' + esc(R(f.上傳時間)) + '　' + esc(f.上傳者) + '　' + Math.max(1, Math.round((+f.大小 || 0) / 1024)) + ' KB</span></span>' +
-      '<button class="b lbtn" data-view="' + esc(f.檔案ID) + '">開啟</button><button class="b lbtn" data-fid="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">下載</button>' + (ed ? '<button class="b d lbtn" data-del="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">刪除</button>' : '') + '</div>').join('')
+      '<button class="b lbtn" data-view="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">開啟</button>' + (ed ? '<button class="b d lbtn" data-del="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">刪除</button>' : '') + '</div>').join('')
     : '<div class="cnt">尚未上傳改善檔案</div>') +
     (/^https?:\/\//i.test(r.link) ? '<div class="improw"><span class="nm">🔗 原連結（舊資料）</span><button class="b lbtn" data-url="' + esc(r.link) + '">開啟</button></div>' : '');
-  const c = S.editing; if (c) { if (r.ver) c.修改時間 = r.ver; if (r.done) c.改善完成 = true; c.改善檔數 = String(r.files.length || ''); const last = r.files[r.files.length - 1]; c.改善檔ID = last ? last.檔案ID : ''; c.改善檔名 = last ? last.檔名 : ''; impSummary(c); renderList(); }
+  // 背景重新讀取後 S.cases 會換成新物件，以案件編號找目前那一筆再更新
+  const c = S.impCase && (S.cases.find(x => x.案件編號 === S.impCase.案件編號) || S.impCase);
+  if (c) { if (r.ver) c.修改時間 = r.ver; if (r.done) c.改善完成 = true; c.改善檔數 = String(r.files.length || ''); const last = r.files[r.files.length - 1]; c.改善檔ID = last ? last.檔案ID : ''; c.改善檔名 = last ? last.檔名 : ''; impHead(c); renderList(); }
 }
 $('impList').addEventListener('click', async e => {
   const u = e.target.closest('[data-url]'); if (u) { window.open(u.dataset.url, '_blank', 'noopener'); return; }
   const v = e.target.closest('[data-view]'); if (v) { viewFile(v, v.dataset.view); return; }
-  const f = e.target.closest('[data-fid]'); if (f) { downloadRecFile(f); return; }
-  const d = e.target.closest('[data-del]'); if (!d || !S.editing) return;
+  const d = e.target.closest('[data-del]'); if (!d || !S.impCase) return;
   if (!confirm('刪除改善檔案「' + d.dataset.fn + '」？\n（雲端硬碟中的檔案會移到垃圾桶，30 天內可由系統擁有者救回）')) return;
   d.disabled = true;
-  try { showImp(await api('impDelete', { fileId: d.dataset.del })); toast('已刪除', 2500); dataChanged({ id: S.editing && S.editing.案件編號 }); } catch (err) { toast('刪除失敗：' + errMsg(err), 4000); d.disabled = false; }
+  try { const id = S.impCase.案件編號; showImp(await api('impDelete', { fileId: d.dataset.del })); toast('已刪除', 2500); dataChanged({ id: id }); } catch (err) { toast('刪除失敗：' + errMsg(err), 4000); d.disabled = false; }
 });
 $('impFile').addEventListener('change', () => { const fs = [...$('impFile').files]; $('impPick').textContent = fs.length ? fs.map(f => f.name).join('、') : '可多選；PDF、Word、ODT、圖片、壓縮檔皆可，每檔 20MB 以內'; $('impGo').disabled = !fs.length; });
 $('impGo').onclick = async () => {
-  const c = S.editing, fs = [...$('impFile').files]; if (!c || !fs.length) return;
+  const c = S.impCase, fs = [...$('impFile').files]; if (!c || !fs.length) return;
   const big = fs.find(f => f.size > 20 * 1024 * 1024); if (big) { toast('「' + big.name + '」超過 20MB', 4000); return; }
   $('impGo').disabled = true; let r = null, ok = 0;
   try {
@@ -3563,9 +3520,9 @@ $('impGo').onclick = async () => {
     }
     toast('已上傳 ' + ok + ' 個改善檔案', 3000);
   } catch (e) { toast('上傳失敗（已完成 ' + ok + ' 個）：' + errMsg(e), 5000); }
-  if ($('impDone').checked && ok) { c.改善完成 = true; $('c改善完成').checked = true; }
+  if ($('impDone').checked && ok) c.改善完成 = true;
   $('impGo').textContent = '上傳'; $('impFile').value = ''; $('impPick').textContent = '可多選；PDF、Word、ODT、圖片、壓縮檔皆可，每檔 20MB 以內'; $('impDone').checked = false;
-  if (r) showImp(r); else loadImp(c.案件編號);
+  if (S.impCase && S.impCase.案件編號 === c.案件編號) { if (r) showImp(r); else loadImp(c.案件編號); }
   if (ok) dataChanged({ id: c.案件編號 });
 };
 function openCase(id, date) {
@@ -3590,18 +3547,8 @@ function openCase(id, date) {
   $('btnCancel').classList.toggle('hide', ro || !c || !(c.狀態 === '已排定' || c.狀態 === '待登錄結果'));
   $('btnVoid').classList.toggle('hide', !has('行程作廢') || !c || !(c.狀態 === '已排定' || c.狀態 === '待登錄結果' || c.狀態 === '已取消'));
   $('btnRestore').classList.toggle('hide', !c || !((c.狀態 === '已取消' && canEdit()) || (c.狀態 === '已作廢' && has('行程作廢'))));
-  $('btnRecord').classList.toggle('hide', !has('督導紀錄編輯') || !c || c.狀態 === '已取消' || c.狀態 === '已作廢');
-  const rf = $('btnRecFile'); rf.classList.toggle('hide', !(c && c.原檔ID && has('督導紀錄檢視')));
-  if (c && c.原檔ID) { rf.dataset.fid = c.原檔ID; rf.dataset.fn = c.原檔名 || ''; }
-  // 改善檔案：既有案件（非作廢）皆可檢視；有「行程編輯」權限才能上傳、刪除
-  const impOn = !!(c && c.狀態 !== '已作廢');
-  $('btnOpenImp').classList.toggle('hide', !impOn); $('impBox').classList.toggle('hide', !impOn); $('impBox').open = false;
-  $('impUp').classList.toggle('hide', ro); $('impFile').value = ''; $('impGo').disabled = true; $('impDone').checked = false;
-  if (impOn) impSummary(c);
+  // 改善檔案、紀錄表原檔、登錄結果都在清單列上操作，對話框只放個案資料
   $('logBox').classList.toggle('hide', !c); $('logBox').open = false; $('logList').textContent = '讀取中…';
-  const hasRes = has('督導紀錄檢視') && !!(c && ((c.成績 !== '' && c.成績 != null) || +c.缺失數 > 0));
-  $('resBox').classList.toggle('hide', !hasRes); $('resBox').open = false; $('resList').textContent = '讀取中…';
-  if (hasRes) { $('resSum').textContent = '督導查核結果（成績 ' + (c.成績 === '' || c.成績 == null ? '—' : c.成績 + ' ' + gradeOf(c.成績)) + '，缺失 ' + (c.缺失數 || 0) + ' 筆）'; loadRes(c.案件編號); }
   renderInfo(c, ro);
   updateTenderList(); showTenderInfo(); calcDue();
   $('dlgMask').classList.remove('hide');
@@ -4092,8 +4039,6 @@ $('btnCancelGo').onclick = async () => {
   try { const r = await api('cancelCase', { id: S.editing.案件編號, reason: reason }); upsert(r.case); toast('已取消 ' + r.case.案件編號); closeDlg(); render(); dataChanged({ id: r.case.案件編號 }); }
   catch (e) { showErr(errMsg(e)); } finally { loading(false); }
 };
-$('btnRecFile').onclick = e => viewFile(e.currentTarget);
-$('btnRecord').onclick = () => { if (!S.editing) return; const id = S.editing.案件編號; closeDlg(); setView('rec'); REC.open(id); window.scrollTo(0, 0); };
 $('btnVoid').onclick = () => { $('cancelBox').classList.add('hide'); $('voidBox').classList.remove('hide'); $('voidReason').value = ''; $('voidReason').focus(); };
 $('btnVoidBack').onclick = () => $('voidBox').classList.add('hide');
 $('btnVoidGo').onclick = async () => {
@@ -4111,33 +4056,95 @@ $('btnRestore').onclick = async () => {
   try { const r = await api('restoreCase', { id: S.editing.案件編號 }); upsert(r.case); toast('已還原 ' + r.case.案件編號); closeDlg(); render(); dataChanged({ id: r.case.案件編號 }); }
   catch (e) { showErr(errMsg(e)); } finally { loading(false); }
 };
-/* 督導結果：開啟對話框時就先在背景讀取（同一案件讀過就直接用），展開時立即顯示 */
-S.resMemo = {};
-function loadRes(id) {
-  if (!S.resMemo[id]) S.resMemo[id] = api('djRecord', { id: id }).catch(e => { delete S.resMemo[id]; throw e; });
-  S.resMemo[id].then(r => { if (S.editing && S.editing.案件編號 === id) showRes(r); }, e => { if (S.editing && S.editing.案件編號 === id) $('resList').textContent = '讀取失敗：' + errMsg(e); });
-}
-function showRes(r) {
-  $('resList').innerHTML =
-    '<div>成績：<b>' + esc(r.成績 || '—') + (r.成績 ? ' ' + gradeOf(r.成績) : '') + '</b>' + (!has('督導紀錄編輯') ? '' : '　' + (r.content ? '完整督導查核紀錄：已儲存（' + esc(R(r.savedAt)) + '　' + esc(r.savedBy) + '）' : '完整督導查核紀錄：未儲存（只有缺失資料）')) + '</div>' +
-    (r.defects.length ? r.defects.map((d, i) => '<div>' + (i + 1) + '. ' + esc(d.缺失紀錄) + (d.委員 ? ' <span class="cnt">（' + esc(d.委員) + '）</span>' : '') + '</div>').join('') : '<div class="cnt">尚無缺失資料</div>') +
-    ((r.files || []).length ? '<div style="margin-top:6px">紀錄表原檔：' + r.files.map(f => '<button class="b" data-fid="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '" style="padding:1px 8px;font-size:12px;margin:2px">📎 ' + esc(f.檔名) + '</button>').join('') + '</div>' : '') +
-    (has('督導紀錄編輯') ? '<div class="cnt">按下方「修改紀錄」可上傳紀錄表、查閱或修改結果。</div>' : '');
-}
-/* 下載已上傳的紀錄表原檔 */
-$('resList').addEventListener('click', e => { const b = e.target.closest('[data-fid]'); if (b) viewFile(b); });
-/** 以雲端硬碟線上開啟（新分頁，不必等下載）；需有該資料夾檢視權（系統會自動共用給系統使用者） */
+/** 直接開啟檔案（不必下載）：一般檔案用雲端硬碟線上開啟（新分頁）；
+ *  .odt 雲端硬碟不能預覽（會變成下載），改在系統內轉成網頁顯示 */
+const driveView = id => 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
 function viewFile(b, id) {
-  window.open('https://drive.google.com/file/d/' + encodeURIComponent(id || b.dataset.fid) + '/view', '_blank', 'noopener');
+  const fid = id || b.dataset.fid, name = (b && b.dataset.fn) || '';
+  if (/\.odt$/i.test(name)) { previewOdt(fid, name); return; }
+  window.open(driveView(fid), '_blank', 'noopener');
 }
-async function downloadRecFile(b) {
-  b.disabled = true;
+const ODF = { text: 'urn:oasis:names:tc:opendocument:xmlns:text:1.0', table: 'urn:oasis:names:tc:opendocument:xmlns:table:1.0',
+  style: 'urn:oasis:names:tc:opendocument:xmlns:style:1.0', fo: 'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0', xlink: 'http://www.w3.org/1999/xlink' };
+let odtUrls = [];
+async function previewOdt(fid, name) {
+  $('docPrevT').textContent = name; $('docPrevDrive').dataset.fid = fid;
+  const body = $('docPrevBody'); body.textContent = '讀取中…';
+  $('docPrev').showModal();
   try {
-    const f = await api('djFile', { fileId: b.dataset.fid });
-    const bin = atob(f.base64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    saveBlob(new Blob([u], { type: f.mimeType || 'application/octet-stream' }), f.name || b.dataset.fn);
-  } catch (err) { toast('下載失敗：' + errMsg(err), 4000); }
-  b.disabled = false;
+    const f = await api('djFile', { fileId: fid });
+    const zip = await JSZip.loadAsync(f.base64, { base64: true });
+    const xml = async n => zip.file(n) ? new DOMParser().parseFromString(await zip.file(n).async('string'), 'application/xml') : null;
+    const content = await xml('content.xml'), styles = await xml('styles.xml');
+    if (!content) throw new Error('檔案內容讀不到');
+    // 圖片先轉成網址，文件裡用路徑對應
+    const pics = {};
+    for (const p of Object.keys(zip.files).filter(p => /^Pictures\//.test(p))) { const u = URL.createObjectURL(await zip.file(p).async('blob')); odtUrls.push(u); pics[p] = u; }
+    const doc = content.getElementsByTagNameNS('urn:oasis:names:tc:opendocument:xmlns:office:1.0', 'text')[0];
+    body.replaceChildren(odtToDom(doc, odtStyles(styles, content), pics));
+  } catch (e) {
+    body.textContent = '無法在系統內預覽：' + errMsg(e) + '。可以按右上角「在雲端硬碟開啟」。';
+  }
+}
+$('docPrevClose').onclick = () => $('docPrev').close();
+$('docPrevDrive').onclick = e => window.open(driveView(e.currentTarget.dataset.fid), '_blank', 'noopener');
+$('docPrev').addEventListener('close', () => { odtUrls.forEach(u => URL.revokeObjectURL(u)); odtUrls = []; $('docPrevBody').textContent = ''; });
+/** 段落、文字、儲存格的樣式（粗體、底線、字級、對齊、底色）轉成 CSS；名稱 → css 文字 */
+function odtStyles(...docs) {
+  const el = {};
+  docs.forEach(d => d && [...d.getElementsByTagNameNS(ODF.style, 'style')].forEach(x => { el[x.getAttributeNS(ODF.style, 'name')] = x; }));
+  const memo = {};
+  const css = name => {
+    if (!name || !el[name]) return '';
+    if (name in memo) return memo[name];
+    memo[name] = '';
+    const x = el[name], out = [css(x.getAttributeNS(ODF.style, 'parent-style-name'))];
+    const prop = (tag, attr, ns) => { const p = x.getElementsByTagNameNS(ODF.style, tag)[0]; return p ? p.getAttributeNS(ns || ODF.fo, attr) : ''; };
+    if (prop('text-properties', 'font-weight') === 'bold') out.push('font-weight:bold');
+    if (prop('text-properties', 'font-style') === 'italic') out.push('font-style:italic');
+    const ul = prop('text-properties', 'text-underline-style', ODF.style); if (ul && ul !== 'none') out.push('text-decoration:underline');
+    const fs = prop('text-properties', 'font-size'); if (/^\d+(\.\d+)?pt$/.test(fs)) out.push('font-size:' + fs);
+    const co = prop('text-properties', 'color'); if (/^#[0-9a-f]{6}$/i.test(co)) out.push('color:' + co);
+    const al = { start: 'left', left: 'left', center: 'center', end: 'right', right: 'right', justify: 'justify' }[prop('paragraph-properties', 'text-align')]; if (al) out.push('text-align:' + al);
+    const bg = prop('table-cell-properties', 'background-color'); if (/^#[0-9a-f]{6}$/i.test(bg)) out.push('background:' + bg);
+    return memo[name] = out.filter(Boolean).join(';');
+  };
+  return css;
+}
+/** ODT 內容（XML）轉成網頁元素；只用 createElement、文字節點，不把檔案內容當 HTML 解析 */
+function odtToDom(root, css, pics) {
+  const SKIP = new Set(['covered-table-cell', 'table-column', 'table-columns', 'sequence-decls', 'forms', 'tracked-changes', 'note', 'annotation', 'bookmark-start', 'bookmark-end', 'soft-page-break']);
+  const TEXTY = new Set(['p', 'h', 'span', 'a']);
+  const walk = n => {
+    if (n.nodeType === 3) return n.parentNode && TEXTY.has(n.parentNode.localName) ? document.createTextNode(n.nodeValue.replace(/[ \t\r\n]+/g, ' ')) : null;
+    if (n.nodeType !== 1 || SKIP.has(n.localName)) return null;
+    let el;
+    switch (n.localName) {
+      case 'p': el = document.createElement('p'); break;
+      case 'h': el = document.createElement('h4'); break;
+      case 'span': case 'a': el = document.createElement('span'); break;
+      case 's': return document.createTextNode(' '.repeat(+n.getAttributeNS(ODF.text, 'c') || 1));
+      case 'tab': return document.createTextNode('\t');
+      case 'line-break': return document.createElement('br');
+      case 'table': el = document.createElement('table'); break;
+      case 'table-row': el = document.createElement('tr'); break;
+      case 'table-cell': {
+        el = document.createElement('td');
+        const cs = +n.getAttributeNS(ODF.table, 'number-columns-spanned'), rs = +n.getAttributeNS(ODF.table, 'number-rows-spanned');
+        if (cs > 1) el.colSpan = cs; if (rs > 1) el.rowSpan = rs;
+        break;
+      }
+      case 'list': el = document.createElement('ul'); break;
+      case 'list-item': case 'list-header': el = document.createElement('li'); break;
+      case 'image': { const src = pics[n.getAttributeNS(ODF.xlink, 'href')]; if (!src) return null; el = document.createElement('img'); el.src = src; el.alt = '文件中的圖片'; return el; }
+      default: el = document.createDocumentFragment();   // 區段、外框、表格列群組等：只取裡面的內容
+    }
+    const sn = n.getAttributeNS(ODF.text, 'style-name') || n.getAttributeNS(ODF.table, 'style-name');
+    if (sn && el.style) el.style.cssText = css(sn);
+    for (const k of n.childNodes) { const x = walk(k); if (x) el.appendChild(x); }
+    return el;
+  };
+  return walk(root) || document.createTextNode('（文件沒有內容）');
 }
 $('logBox').addEventListener('toggle', async () => {
   if (!$('logBox').open || !S.editing) return;
@@ -4490,7 +4497,7 @@ boot();
   const MQ = matchMedia('(max-width: 640px)');
   const ICON = {"list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "cal": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "due": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "rec": "<path d=\"M9 3h6l1 2h3v16H5V5h3z\"/><path d=\"M9 12l2 2 4-4\"/>", "stat": "<path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 3 3 5-6\"/>", "goal": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>", "month": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/>", "sug": "<path d=\"M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z\"/>", "admin": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>", "out": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9\"/>"};
   const svg = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[k] || '') + '</svg>';
-  const MAIN = ['list', 'cal', 'due', 'rec'];                       // 底部分頁列固定顯示
+  const MAIN = ['list', 'rec', 'cal', 'due'];                       // 底部分頁列固定顯示
   const SHORT = { due: '期限', rec: '紀錄', month: '月統計表', sug: '代碼建議' };
   const nav = $('nav');
   // 分頁按鈕加圖示與短名稱（電腦版以 CSS 隱藏圖示）
@@ -4586,7 +4593,7 @@ boot();
   // 不支援 closedby 的瀏覽器：點面板外面也能關閉
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const outside = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
-    document.querySelectorAll('dialog.msheet').forEach(d => {
+    document.querySelectorAll('dialog.msheet, dialog[closedby="any"]').forEach(d => {
       let down = false;
       d.addEventListener('pointerdown', e => { down = outside(e, d); });
       d.addEventListener('pointerup', e => { if (down && outside(e, d)) d.close(); });
