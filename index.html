@@ -1787,7 +1787,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const has = p => !!(S.me && (S.me.perms || []).indexOf(p) >= 0);
 const canEdit = () => has('行程編輯');
 const PERM_GROUPS = [
-  ['行程（清單／月曆／期限提醒）', [['行程檢視', '檢視；在清單直接開啟改善檔案、列出全部改善檔案'], ['行程編輯', '新增、修改、取消、還原；在清單上傳／刪除改善檔案'], ['行程作廢', '作廢及檢視已作廢']]],
+  ['行程（清單／月曆／期限提醒）', [['行程檢視', '檢視；在清單直接開啟改善檔案（PDF 在系統內逐頁看）、列出全部改善檔案'], ['行程編輯', '新增、修改、取消、還原；在清單上傳／刪除改善檔案'], ['行程作廢', '作廢及檢視已作廢']]],
   ['督導查核紀錄', [['督導紀錄檢視', '在清單直接開啟紀錄表原檔（.odt 在系統內預覽）'], ['督導紀錄編輯', '清單「登錄紀錄／修改紀錄」進入督導查核紀錄分頁：登錄結果、上傳紀錄表、紀錄表轉檔、批次匯入（含暫存區）']]],
   ['統計', [['統計', '統計分頁；缺失彙整與統計一覽表下載 Excel、存到雲端硬碟'], ['年度目標', '年度目標頁：各年度督導、代部查核件數與目標達成率（檢視、下載）'], ['委員統計', '委員統計表與委員出席明細'], ['督導月統計表', '督導月統計表選單（檢視、下載 Excel）'], ['統計設定', '修改年度目標件數、計畫起始日與月統計表手填欄位']]],
   ['管理', [['帳號管理', '帳號與權限、各帳號操作紀錄（儲存帳號時自動更新檔案資料夾共用）'], ['系統維護', '日曆同步、國定假日、搬遷待確認清單、標案清單上傳、改善檔案自動匯入與待對應處理、資料庫備份、代碼建議模型更新']]],
@@ -2457,7 +2457,7 @@ function renderList() {
 /** 清單「改善檔案」欄：開啟最新一份；多份時「共 n 份」看全部；可編輯者「＋」上傳 */
 function impCell(c) {
   const n = +c.改善檔數 || 0, off = c.狀態 === '已作廢';
-  const open = n >= 1 ? '<button class="b lbtn" data-fid="' + esc(c.改善檔ID) + '" data-fn="' + esc(c.改善檔名) + '" title="線上開啟' + (n > 1 ? '最新一份' : '') + '：' + esc(c.改善檔名) + '">📄 開啟</button>'
+  const open = n >= 1 ? '<button class="b lbtn" data-imp="1" data-fid="' + esc(c.改善檔ID) + '" data-fn="' + esc(c.改善檔名) + '" title="線上開啟' + (n > 1 ? '最新一份' : '') + '：' + esc(c.改善檔名) + '">📄 開啟</button>'
     : /^https?:\/\//i.test(c.改善檔案 || '') ? '<button class="b lbtn" data-url="' + esc(c.改善檔案) + '" title="舊資料連結：' + esc(c.改善檔案) + '">🔗 連結</button>' : '';
   const more = off ? '' : n > 1 ? ' <button class="b lbtn" data-impdlg="' + esc(c.案件編號) + '" title="列出全部改善檔案' + (canEdit() ? '、上傳或刪除' : '') + '">共 ' + n + ' 份</button>'
     : canEdit() && (stOf(c) === '待登錄結果' || stOf(c) === '已登錄結果') ? ' <button class="b lbtn" data-impdlg="' + esc(c.案件編號) + '" title="上傳改善檔案' + (n ? '、刪除已上傳的檔案' : '') + '" aria-label="上傳改善檔案">' + (n ? '＋' : '＋ 改善檔') + '</button>' : '';
@@ -3492,7 +3492,7 @@ async function loadImp(id) {
 function showImp(r) {
   const ed = canEdit();
   $('impList').innerHTML = (r.files.length ? r.files.map(f => '<div class="improw"><span class="nm">📎 ' + esc(f.檔名) + ' <span class="cnt">' + esc(R(f.上傳時間)) + '　' + esc(f.上傳者) + '　' + Math.max(1, Math.round((+f.大小 || 0) / 1024)) + ' KB</span></span>' +
-      '<button class="b lbtn" data-view="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">開啟</button>' + (ed ? '<button class="b d lbtn" data-del="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">刪除</button>' : '') + '</div>').join('')
+      '<button class="b lbtn" data-imp="1" data-view="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">開啟</button>' + (ed ? '<button class="b d lbtn" data-del="' + esc(f.檔案ID) + '" data-fn="' + esc(f.檔名) + '">刪除</button>' : '') + '</div>').join('')
     : '<div class="cnt">尚未上傳改善檔案</div>') +
     (/^https?:\/\//i.test(r.link) ? '<div class="improw"><span class="nm">🔗 原連結（舊資料）</span><button class="b lbtn" data-url="' + esc(r.link) + '">開啟</button></div>' : '');
   // 背景重新讀取後 S.cases 會換成新物件，以案件編號找目前那一筆再更新
@@ -4057,11 +4057,13 @@ $('btnRestore').onclick = async () => {
   catch (e) { showErr(errMsg(e)); } finally { loading(false); }
 };
 /** 直接開啟檔案（不必下載）：一般檔案用雲端硬碟線上開啟（新分頁）；
- *  .odt 雲端硬碟不能預覽（會變成下載），改在系統內轉成網頁顯示 */
+ *  .odt 雲端硬碟不能預覽（會變成下載），改在系統內轉成網頁顯示；
+ *  改善檔案的 PDF 常是大掃描檔（雲端硬碟太大無法預覽），一律在系統內逐頁看 */
 const driveView = id => 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
 function viewFile(b, id) {
   const fid = id || b.dataset.fid, name = (b && b.dataset.fn) || '';
   if (/\.odt$/i.test(name)) { previewOdt(fid, name); return; }
+  if (b && b.dataset.imp && /\.pdf$/i.test(name)) { impPreview({ 檔名: name, 來源ID: fid, 檔案ID: fid }); return; }
   window.open(driveView(fid), '_blank', 'noopener');
 }
 const ODF = { text: 'urn:oasis:names:tc:opendocument:xmlns:text:1.0', table: 'urn:oasis:names:tc:opendocument:xmlns:table:1.0',
@@ -4256,7 +4258,8 @@ $('impPend').addEventListener('input', e => {
     hit.map(c => '<option value="' + esc(c.案件編號) + '">' + esc(impLabel(c)) + '</option>').join('');
   if (hit.length === 1) sel.value = hit[0].案件編號;   // 只剩一筆就直接選好
 });
-/* 待對應檔案預覽：雲端硬碟太大無法預覽的 PDF，改由後台分段讀取（每段 2 MB），pdf.js 只抓要顯示那幾頁需要的部分，不必整份下載 */
+/* 改善檔案預覽（待對應檔案、清單上已歸檔的改善檔案）：雲端硬碟太大無法預覽的 PDF，改由後台分段讀取（每段 2 MB），
+ * pdf.js 只抓要顯示那幾頁需要的部分，不必整份下載。it 有「檔案ID」＝已歸檔改善檔（impFileBytes），否則＝待對應來源檔（impBytes） */
 let IP = null;   // { page, n, it, scan（掃描檔快速模式）或 doc／task（pdf.js）, url }
 async function impPreview(it) {
   const dlg = $('impPrev');
@@ -4267,6 +4270,7 @@ async function impPreview(it) {
   dlg.showModal();
   if (!/\.pdf$/i.test(it.檔名)) { $('ipMsg').innerHTML = '只能預覽 PDF。<a style="color:#fff" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(it.來源ID) + '/view">在雲端硬碟開啟 ↗</a>'; return; }
   try {
+    if (it.檔案ID && !it.大小) it.大小 = (await api('impFileBytes', { fileId: it.檔案ID, begin: 0, end: 1 })).size;   // 先問實際大小
     if (!it.大小) throw new Error('缺少檔案大小，請重新整理後再試');
     // 先試「掃描檔快速模式」：每頁是一張 JPEG，直接取那張圖（一頁約 1 MB、1～2 次讀取）
     try { my.scan = await ipScanOpen(it); my.n = my.scan.n; }
@@ -4279,14 +4283,19 @@ async function impPreview(it) {
       my.doc = await my.task.promise; my.n = my.doc.numPages;
     }
     await ipRender();
-  } catch (e) { if (IP === my) $('ipMsg').textContent = '無法預覽：' + errMsg(e); }
+  } catch (e) {
+    if (IP !== my) return;
+    const a = document.createElement('a');
+    a.href = driveView(it.來源ID); a.target = '_blank'; a.rel = 'noopener'; a.style.color = '#fff'; a.textContent = '在雲端硬碟開啟 ↗';
+    $('ipMsg').replaceChildren('無法預覽：' + errMsg(e) + '。', a);
+  }
 }
 /* 後台分段讀檔（每次最多 2 MB，超過自動拆成多次） */
 async function ipBytes(it, b, e) {
   const out = new Uint8Array(e - b), jobs = [];
   for (let p = b; p < e; p += 2097152) {
     const q = Math.min(e, p + 2097152);
-    jobs.push(api('impBytes', { srcId: it.來源ID, begin: p, end: q }).then(r => { const s = atob(r.b64); for (let i = 0; i < s.length; i++) out[p - b + i] = s.charCodeAt(i); }));
+    jobs.push(api(it.檔案ID ? 'impFileBytes' : 'impBytes', it.檔案ID ? { fileId: it.檔案ID, begin: p, end: q } : { srcId: it.來源ID, begin: p, end: q }).then(r => { const s = atob(r.b64); for (let i = 0; i < s.length; i++) out[p - b + i] = s.charCodeAt(i); }));
   }
   await Promise.all(jobs); return out;
 }
