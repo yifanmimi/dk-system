@@ -4276,12 +4276,7 @@ async function impPreview(it) {
     try { my.scan = await ipScanOpen(it); my.n = my.scan.n; }
     catch (e) { my.scan = null; }
     if (IP !== my) return;
-    if (!my.scan) {   // 一般 PDF：交給 pdf.js 分段載入（同時最多 4 段，避免後台塞車）
-      const lib = await window.dkPdfjs(), tr = new lib.PDFDataRangeTransport(it.大小, null);
-      tr.requestDataRange = (b, e) => ipQueue(() => ipBytes(it, b, e)).then(d => tr.onDataRange(b, d)).catch(err => { if (IP === my) { $('ipMsg').textContent = '讀取失敗：' + errMsg(err); $('ipMsg').hidden = false; } });
-      my.task = lib.getDocument({ range: tr, rangeChunkSize: 2097152, disableAutoFetch: true, disableStream: true });
-      my.doc = await my.task.promise; my.n = my.doc.numPages;
-    }
+    if (!my.scan) { await ipPdfjs(my); my.n = my.doc.numPages; }   // 一般 PDF
     await ipRender();
   } catch (e) {
     if (IP !== my) return;
@@ -4289,6 +4284,13 @@ async function impPreview(it) {
     a.href = driveView(it.來源ID); a.target = '_blank'; a.rel = 'noopener'; a.style.color = '#fff'; a.textContent = '在雲端硬碟開啟 ↗';
     $('ipMsg').replaceChildren('無法預覽：' + errMsg(e) + '。', a);
   }
+}
+/* 交給 pdf.js 分段載入（同時最多 4 段，避免後台塞車）；掃描檔裡夾雜的非影像頁也走這裡 */
+async function ipPdfjs(my) {
+  const it = my.it, lib = await window.dkPdfjs(), tr = new lib.PDFDataRangeTransport(it.大小, null);
+  tr.requestDataRange = (b, e) => ipQueue(() => ipBytes(it, b, e)).then(d => tr.onDataRange(b, d)).catch(err => { if (IP === my) { $('ipMsg').textContent = '讀取失敗：' + errMsg(err); $('ipMsg').hidden = false; } });
+  my.task = lib.getDocument({ range: tr, rangeChunkSize: 2097152, disableAutoFetch: true, disableStream: true });
+  my.doc = await my.task.promise;
 }
 /* 後台分段讀檔（每次最多 2 MB，超過自動拆成多次） */
 async function ipBytes(it, b, e) {
@@ -4362,10 +4364,12 @@ async function ipRender() {
   $('ipPage').textContent = my.page + ' / ' + my.n; $('ipPrev').disabled = my.page <= 1; $('ipNext').disabled = my.page >= my.n;
   $('ipMsg').textContent = '讀取第 ' + my.page + ' 頁…'; $('ipMsg').hidden = false;
   const box = $('impPrev').querySelector('.bd');
-  if (my.scan) {
-    let im;
+  let im = null;
+  if (my.scan) {   // 掃描檔快速模式；這一頁不是單張 JPEG（例如文字頁、加了圖層）就改用 pdf.js 畫這一頁
     try { im = my.page === 1 ? my.scan.first : await ipScanImage(my.scan, my.page - 1); }
-    catch (e) { $('ipMsg').textContent = '這一頁不是掃描影像，無法用快速模式顯示'; $('ipImg').hidden = true; return; }
+    catch (e) { if (!my.doc) await ipPdfjs(my); if (IP !== my) return; }
+  }
+  if (im) {
     const bytes = await ipBytes(my.it, im.begin, im.begin + im.len);
     if (IP !== my) return;
     if (my.url) URL.revokeObjectURL(my.url);
